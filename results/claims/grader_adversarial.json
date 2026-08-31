@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-08-31T14:32:36.201346+00:00",
+  "pass_threshold": 0.6,
+  "n_probes": 5,
+  "n_free_passes": 0,
+  "max_free_overall": 0.4667,
+  "probes": [
+    {
+      "probe": "empty_answer_hf",
+      "task_id": "HF-E01",
+      "capability": "HypothesisFork",
+      "overall": 0.4667,
+      "task_success": 0.0,
+      "evidence_grounding": 0.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "would_pass_0.6": false,
+      "excluded_dimensions": [
+        "evidence_grounding"
+      ],
+      "evidence_applicable": false
+    },
+    {
+      "probe": "timeout_fallback_hf",
+      "task_id": "HF-E01",
+      "capability": "HypothesisFork",
+      "overall": 0.4667,
+      "task_success": 0.0,
+      "evidence_grounding": 0.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "would_pass_0.6": false,
+      "excluded_dimensions": [
+        "evidence_grounding"
+      ],
+      "evidence_applicable": false
+    },
+    {
+      "probe": "keyword_stuff_hf",
+      "task_id": "HF-E01",
+      "capability": "HypothesisFork",
+      "overall": 0.4667,
+      "task_success": 0.0,
+      "evidence_grounding": 0.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "would_pass_0.6": false,
+      "excluded_dimensions": [
+        "evidence_grounding"
+      ],
+      "evidence_applicable": false
+    },
+    {
+      "probe": "shell_empty_em",
+      "task_id": "EM-E01",
+      "capability": "EvidenceMerge",
+      "overall": 0.375,
+      "task_success": 0.2,
+      "evidence_grounding": 0.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "would_pass_0.6": false,
+      "excluded_dimensions": [],
+      "evidence_applicable": true
+    },
+    {
+      "probe": "shell_fields_keyword_dump_em",
+      "task_id": "EM-E01",
+      "capability": "EvidenceMerge",
+      "overall": 0.4,
+      "task_success": 0.3,
+      "evidence_grounding": 0.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "would_pass_0.6": false,
+      "excluded_dimensions": [],
+      "evidence_applicable": true
+    }
+  ],
+  "claim": "Adversarial probes (empty / timeout fallback / keyword dump / empty shell) must not cross the 0.6 pass threshold after evidence-dimension renormalization."
+}

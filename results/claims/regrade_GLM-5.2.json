@@ -1,0 +1,8 @@
+{
+  "out_dir": "results/test/GLM-5.2",
+  "n": 9,
+  "n_pass": 1,
+  "mean_overall": 0.5686,
+  "missing_tasks": [],
+  "pass_rate": 0.1111
+}

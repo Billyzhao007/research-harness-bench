@@ -1,0 +1,7 @@
+{
+  "exit_code": 0,
+  "reason": "ok",
+  "log_tail": "Evaluated 1 tasks | model=GLM-5.2 | overall=0.862\nToken budget: 1,000/100,000,000 used (99,999,000 remaining)\nResults written to results/claims_runs/test/GLM-5.2\n",
+  "command": "uv run python run_eval.py --split test --model GLM-5.2 --limit 1 --evidence-store inline --no-lock",
+  "note": "1-task live smoke succeeded via OPENAI_BASE_URL compat endpoint; full Night1/2 not run in this session (time/cost ~250 calls)."
+}

@@ -1,0 +1,8 @@
+{
+  "has_openai_key": true,
+  "key_len": 25,
+  "base_url_set": true,
+  "base_url_host": "llmapi.paratera.com",
+  "zhipuai_env": true,
+  "model": "GLM-5.2"
+}

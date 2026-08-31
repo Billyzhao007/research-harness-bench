@@ -1,0 +1,173 @@
+[
+  {
+    "task_id": "HF-E04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.0,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.6,
+      "details": {
+        "field_score": 0.0,
+        "keyword_score": 0.0,
+        "validation_score": 0.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "HF-M04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.725,
+      "evidence_grounding": 1.0,
+      "branch_utility": 1.0,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.9175,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 0.75,
+        "validation_score": 0.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "HF-H04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.0,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.6,
+      "details": {
+        "field_score": 0.0,
+        "keyword_score": 0.0,
+        "validation_score": 0.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "EM-E04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.8222222222222222,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.8805555555555555,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 1.0,
+        "validation_score": 1.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "EM-M04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.8909090909090909,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.8977272727272727,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 1.0,
+        "validation_score": 1.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "EM-H04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.8666666666666667,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.8916666666666666,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 1.0,
+        "validation_score": 1.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "CF-E04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.8,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.865,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 0.0,
+        "validation_score": 0.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "CF-M04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.8,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.865,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 0.0,
+        "validation_score": 0.0
+      }
+    },
+    "passed": true
+  },
+  {
+    "task_id": "CF-H04",
+    "model": "GLM-5.2",
+    "harness": "reference",
+    "scores": {
+      "task_success": 0.8,
+      "evidence_grounding": 1.0,
+      "branch_utility": 0.5,
+      "step_efficiency": 1.0,
+      "trace_completeness": 1.0,
+      "overall": 0.865,
+      "details": {
+        "field_score": 1.0,
+        "keyword_score": 0.5,
+        "validation_score": 0.0
+      }
+    },
+    "passed": true
+  }
+]

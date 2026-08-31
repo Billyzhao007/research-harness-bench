@@ -1,0 +1,47 @@
+# 密钥与本地环境
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# 系统与 IDE
+.DS_Store
+.idea/
+.vscode/
+
+# 实验产物（claims 可跟踪）
+results/runs/
+results/dev/
+results/test/
+results/smoke/
+results/reports/
+results/baseline_*.json
+results/token_ledger.json
+results/progress*
+results/*.log
+!results/claims/
+!results/claims/**
+
+*.pt
+*.pth
+*.ckpt
+.eval.lock
+*.trace.jsonl
+secrets/
+data/enhanced/
+data/enhanced_partial/
+
+# 日志
+*.log
+results/claims_runs/

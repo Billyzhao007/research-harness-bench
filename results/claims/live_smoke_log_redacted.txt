@@ -1,0 +1,3 @@
+Evaluated 1 tasks | model=GLM-5.2 | overall=0.862
+Token budget: 1,000/100,000,000 used (99,999,000 remaining)
+Results written to results/claims_runs/test/GLM-5.2
