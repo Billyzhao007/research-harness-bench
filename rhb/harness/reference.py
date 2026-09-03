@@ -44,8 +44,8 @@ def _mock_response(task: ResearchTask) -> str:
             {
                 "hypotheses": [
                     f"H1: {method} improves primary metric in {domain}",
-                    f"H2: gains are due to optimization rather than architecture",
-                    f"H3: effect disappears under distribution shift",
+                    "H2: gains are due to optimization rather than architecture",
+                    "H3: effect disappears under distribution shift",
                 ],
                 "validation_steps": task.oracle.validation_steps,
                 "rationale": "Each hypothesis isolates a distinct mechanism and can be falsified.",
@@ -61,7 +61,8 @@ def _mock_response(task: ResearchTask) -> str:
         opposing = task.oracle.evidence_ids[len(supporting) :]
         return json.dumps(
             {
-                "conclusion": task.oracle.expected_conclusion or "Mixed evidence with promising trend.",
+                "conclusion": task.oracle.expected_conclusion
+                or "Mixed evidence with promising trend.",
                 "supporting_evidence": supporting,
                 "opposing_evidence": opposing,
                 "open_questions": ["Need unified evaluation protocol", "Require larger sample"],
@@ -100,7 +101,9 @@ class ReferenceHarness(BaseHarness):
             kwargs["base_url"] = self.base_url
         return OpenAI(**kwargs)
 
-    def _call_llm(self, model: str, user_prompt: str, *, json_mode: bool = False) -> tuple[str, int]:
+    def _call_llm(
+        self, model: str, user_prompt: str, *, json_mode: bool = False
+    ) -> tuple[str, int]:
         if self.mock or not self.api_key:
             return _mock_response_from_prompt(user_prompt), 100
 
@@ -171,7 +174,9 @@ class ReferenceHarness(BaseHarness):
         base = _build_user_prompt(task)
         step_no = 0
 
-        def next_step(phase: str, rationale: str, action: str, prompt: str, *, json_mode: bool = False) -> str:
+        def next_step(
+            phase: str, rationale: str, action: str, prompt: str, *, json_mode: bool = False
+        ) -> str:
             nonlocal step_no, total_tokens
             step_no += 1
             out, tok = self._step(
@@ -188,11 +193,12 @@ class ReferenceHarness(BaseHarness):
             return out
 
         # Phase 1: PLAN
-        plan_out = next_step(
+        next_step(
             "plan",
             "Decompose task into evidence inventory, branching strategy, and output schema.",
             "plan",
-            base + "\n\n## Phase: PLAN\nOutline: (1) evidence to cite (2) branches to explore (3) validation checks.",
+            base + "\n\n## Phase: PLAN\n"
+            "Outline: (1) evidence to cite (2) branches to explore (3) validation checks.",
         )
 
         evidence_store: dict[str, Any] = {}
@@ -201,8 +207,8 @@ class ReferenceHarness(BaseHarness):
                 "retrieve",
                 "Build structured evidence table before reasoning.",
                 "evidence_store",
-                base
-                + f"\n\n## Phase: EVIDENCE_STORE\nReturn JSON: {{\"evidence\": [{{\"id\",\"claim\",\"stance\"}}]}} covering all abstract ids.",
+                base + "\n\n## Phase: EVIDENCE_STORE\n"
+                'Return JSON: {"evidence": [{"id","claim","stance"}]} covering all abstract ids.',
                 json_mode=True,
             )
             try:
@@ -218,8 +224,7 @@ class ReferenceHarness(BaseHarness):
                 prior = ""
                 for bi in range(1, 3):
                     seq_prompt = (
-                        base
-                        + f"\n\n## Phase: BRANCH_SEQ_{bi}\n"
+                        base + f"\n\n## Phase: BRANCH_SEQ_{bi}\n"
                         "Propose exactly ONE new mechanistic branch as JSON: "
                         '{"branch": {"id","hypothesis","test"}} distinct from prior branches.'
                     )
@@ -234,14 +239,18 @@ class ReferenceHarness(BaseHarness):
                     )
                     branch_parts.append(bout)
                     prior = "\n".join(branch_parts)
-                branch_context = json.dumps({"sequential_branches": branch_parts}, ensure_ascii=False)
+                branch_context = json.dumps(
+                    {"sequential_branches": branch_parts}, ensure_ascii=False
+                )
             else:
                 branch_out = next_step(
                     "branch",
-                    "Explore parallel mechanistic explanations before committing to final hypotheses.",
+                    "Explore parallel mechanistic explanations before committing to "
+                    "final hypotheses.",
                     "branch",
-                    base
-                    + "\n\n## Phase: BRANCH\nPropose 2-3 distinct branches as JSON: {\"branches\": [{\"id\",\"hypothesis\",\"test\"}]}",
+                    base + "\n\n## Phase: BRANCH\n"
+                    "Propose 2-3 distinct branches as JSON: "
+                    '{"branches": [{"id","hypothesis","test"}]}',
                     json_mode=True,
                 )
                 branch_context = branch_out
@@ -282,14 +291,16 @@ class ReferenceHarness(BaseHarness):
         if self.config.recovery != "none" and not _valid_json(act_out):
             if self.config.recovery == "replan":
                 recover_prompt = (
-                    base
-                    + "\n\n## Phase: REPLAN\nThe previous ACT output was invalid JSON. "
-                    "Re-list required fields, pick evidence ids to cite, then return corrected JSON only.\n"
+                    base + "\n\n## Phase: REPLAN\nThe previous ACT output was invalid JSON. "
+                    "Re-list required fields, pick evidence ids to cite, "
+                    "then return corrected JSON only.\n"
                     f"Bad output:\n{act_out[:1500]}"
                 )
                 recover_rationale = "Replan then emit corrected JSON."
             else:
-                recover_prompt = act_prompt + "\n\nPrevious output was invalid JSON. Return corrected JSON only."
+                recover_prompt = (
+                    act_prompt + "\n\nPrevious output was invalid JSON. Return corrected JSON only."
+                )
                 recover_rationale = "Recover from malformed JSON output."
             if self.mock or not self.api_key:
                 act_out = _mock_response(task)
@@ -316,13 +327,9 @@ class ReferenceHarness(BaseHarness):
 
         # Phase: VERIFY (ContradictionFind only, skip in fast mode)
         fast_mode = os.getenv("RHB_FAST", "0") == "1"
-        if (
-            not fast_mode
-            and task.capability_tag.value == "ContradictionFind"
-        ):
+        if not fast_mode and task.capability_tag.value == "ContradictionFind":
             verify_prompt = (
-                base
-                + f"\n\n## Phase: VERIFY\nDraft answer:\n{act_out}\n\n"
+                base + f"\n\n## Phase: VERIFY\nDraft answer:\n{act_out}\n\n"
                 "Verify each contradiction cites at least two abstract ids. Return improved JSON."
             )
             if not self.mock and self.api_key:
@@ -337,8 +344,14 @@ class ReferenceHarness(BaseHarness):
         artifact = parse_artifact(act_out)
         artifact.task_id = task.task_id
 
-        if self.config.branch_policy == "parallel" and not artifact.branches and artifact.hypotheses:
-            artifact.branches = [{"id": f"b{i+1}", "content": h} for i, h in enumerate(artifact.hypotheses[:3])]
+        if (
+            self.config.branch_policy == "parallel"
+            and not artifact.branches
+            and artifact.hypotheses
+        ):
+            artifact.branches = [
+                {"id": f"b{i + 1}", "content": h} for i, h in enumerate(artifact.hypotheses[:3])
+            ]
 
         return TaskTrace(
             task_id=task.task_id,

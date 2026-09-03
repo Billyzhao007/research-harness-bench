@@ -22,7 +22,9 @@ def main() -> None:
             if diff in by_diff:
                 selected.append(by_diff[diff])
         # add one more medium variant if available
-        medium_variants = [t for t in cap_tasks if t.difficulty.value == "medium" and t.variant == 2]
+        medium_variants = [
+            t for t in cap_tasks if t.difficulty.value == "medium" and t.variant == 2
+        ]
         if medium_variants:
             selected.append(medium_variants[0])
 

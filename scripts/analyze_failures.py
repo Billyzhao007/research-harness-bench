@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Mine failure taxonomy from traces.jsonl (offline)."""
+
 from __future__ import annotations
 
 import argparse
@@ -98,7 +99,9 @@ def main() -> None:
             tags.append("pass_ok")
         for t in tags:
             buckets[t] += 1
-        by_cap[task.capability_tag.value].append(f"{trace.task_id}:{','.join(tags)} overall={scores.overall:.2f}")
+        by_cap[task.capability_tag.value].append(
+            f"{trace.task_id}:{','.join(tags)} overall={scores.overall:.2f}"
+        )
 
     lines = ["# Failure Taxonomy", "", "## Counts", ""]
     for k, v in buckets.most_common():

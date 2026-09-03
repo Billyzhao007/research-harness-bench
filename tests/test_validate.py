@@ -1,5 +1,5 @@
-from rhb.synth.validate import validate_task
 from rhb.synth.generate import generate_tasks
+from rhb.synth.validate import validate_task
 
 
 def test_all_template_tasks_validate():

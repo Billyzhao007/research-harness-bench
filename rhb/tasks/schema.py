@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class CapabilityTag(str, Enum):
+class CapabilityTag(StrEnum):
     HYPOTHESIS_FORK = "HypothesisFork"
     EVIDENCE_MERGE = "EvidenceMerge"
     CONTRADICTION_FIND = "ContradictionFind"
 
 
-class Difficulty(str, Enum):
+class Difficulty(StrEnum):
     EASY = "easy"
     MEDIUM = "medium"
     HARD = "hard"

@@ -1,4 +1,5 @@
 """Adversarial tests for hardened rule grader — anti-gaming / leakage."""
+
 from __future__ import annotations
 
 import json
@@ -7,9 +8,7 @@ from rhb.graders.rule import grade_task, parse_artifact
 from rhb.synth.generate import generate_tasks
 from rhb.tasks.schema import (
     CapabilityTag,
-    Difficulty,
     HarnessConfig,
-    TaskArtifact,
     TaskTrace,
     TraceStep,
 )
@@ -42,7 +41,7 @@ def _hf_task():
 
 
 def test_evidence_grounding_no_raw_leakage():
-    """Dumping oracle ids only in raw prose (not structured citations) must not score full grounding."""
+    """Oracle ids only in raw prose (not structured citations) must not score full grounding."""
     task = _em_task()
     oracle_ids = task.oracle.evidence_ids
     # Malicious: put all evidence ids in free text but empty citation fields

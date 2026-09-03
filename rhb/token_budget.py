@@ -107,14 +107,15 @@ def load_ledger() -> TokenLedger:
 
 
 class TokenBudgetExceeded(Exception):
-  pass
+    pass
 
 
 def check_budget(estimated: int = 0) -> TokenLedger:
     ledger = load_ledger()
     if ledger.used + estimated > ledger.budget:
         raise TokenBudgetExceeded(
-            f"Token budget exceeded: used={ledger.used:,} + est={estimated:,} > budget={ledger.budget:,}"
+            "Token budget exceeded: "
+            f"used={ledger.used:,} + est={estimated:,} > budget={ledger.budget:,}"
         )
     return ledger
 

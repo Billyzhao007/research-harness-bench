@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Aggregate token usage from ledger + run traces (by model / run_id)."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from rhb.config import load_dotenv
-from rhb.token_budget import LEDGER_PATH, load_ledger
+from rhb.token_budget import LEDGER_PATH
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +106,10 @@ def main() -> None:
         return
 
     print("=== Token Usage Report ===")
-    print(f"Ledger total: {ledger['total']:,} / budget {ledger.get('budget', 0):,}  calls={ledger.get('calls', 0)}")
+    print(
+        f"Ledger total: {ledger['total']:,} / budget {ledger.get('budget', 0):,}  "
+        f"calls={ledger.get('calls', 0)}"
+    )
     if ledger["by_model"]:
         print("\nBy model (ledger):")
         for m, t in ledger["by_model"].items():
@@ -117,7 +121,10 @@ def main() -> None:
     if runs:
         print("\nBy run (trace totals):")
         for r in runs:
-            print(f"  {r['run_id']}: model={r['model']} split={r['split']} tasks={r['tasks']} tokens={r['tokens_trace']:,}")
+            print(
+                f"  {r['run_id']}: model={r['model']} split={r['split']} "
+                f"tasks={r['tasks']} tokens={r['tokens_trace']:,}"
+            )
         print(f"\nRuns sum: {report['runs_total_tokens']:,}")
     print(f"\nWrote {out.relative_to(ROOT)}")
 

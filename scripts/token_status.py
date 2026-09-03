@@ -8,7 +8,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from rhb.config import load_dotenv
-from rhb.token_budget import LEDGER_PATH, get_budget, load_ledger, nightly_window
+from rhb.token_budget import LEDGER_PATH, load_ledger, nightly_window
 
 load_dotenv()
 TZ = ZoneInfo("Asia/Shanghai")
@@ -30,12 +30,12 @@ def main() -> None:
     print(f"Time now (GMT+8): {now.strftime('%Y-%m-%d %H:%M')}")
     print(f"Nightly window:   {start.strftime('%m-%d %H:%M')} – {end.strftime('%m-%d %H:%M')}")
     print(f"Budget:           {ledger.budget:,} tokens (bidirectional)")
-    print(f"Used:             {ledger.used:,} ({ledger.used/ledger.budget*100:.2f}%)")
+    print(f"Used:             {ledger.used:,} ({ledger.used / ledger.budget * 100:.2f}%)")
     print(f"Remaining:        {ledger.remaining:,}")
     print(f"API calls:        {ledger.calls}")
     if ledger.events:
-        from collections import defaultdict
         import re
+        from collections import defaultdict
 
         by_model: dict[str, int] = defaultdict(int)
         for ev in ledger.events:

@@ -4,13 +4,14 @@
 输入：一份或多份 results.json（每题一条观测时，CI 反映跨题通过率的不确定性；
 若提供多次 run，则按 task_id 聚合多次观测）。
 """
+
 from __future__ import annotations
 
 import argparse
 import json
 import random
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -78,7 +79,7 @@ def main() -> None:
         overalls.extend(scores)
 
     payload = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "method": "empirical_pass_rate_plus_bootstrap_ci",
         "irt_skipped_reason": (
             "IRT requires many examinees per item; current data typically has 1 observation "

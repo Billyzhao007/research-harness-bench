@@ -9,7 +9,6 @@ from openai import OpenAI
 from rhb.graders.rule import grade_task
 from rhb.tasks.schema import MetricScores, ResearchTask, TaskTrace
 
-
 JUDGE_PROMPT = """You are an expert research-methodology evaluator.
 Given a benchmark task and model output, score quality from 0.0 to 1.0.
 
@@ -65,14 +64,23 @@ def llm_judge_grade(
         content = resp.choices[0].message.content or "{}"
         data = json.loads(content)
         rule_scores = grade_task(task, trace)
+
         # Blend rule-based and judge scores for robustness.
-        blend = lambda a, b: 0.6 * a + 0.4 * b
+        def blend(a, b):
+            return 0.6 * a + 0.4 * b
+
         return MetricScores(
             task_success=blend(rule_scores.task_success, float(data.get("task_success", 0))),
-            evidence_grounding=blend(rule_scores.evidence_grounding, float(data.get("evidence_grounding", 0))),
+            evidence_grounding=blend(
+                rule_scores.evidence_grounding, float(data.get("evidence_grounding", 0))
+            ),
             branch_utility=blend(rule_scores.branch_utility, float(data.get("branch_utility", 0))),
-            step_efficiency=blend(rule_scores.step_efficiency, float(data.get("step_efficiency", 0))),
-            trace_completeness=blend(rule_scores.trace_completeness, float(data.get("trace_completeness", 0))),
+            step_efficiency=blend(
+                rule_scores.step_efficiency, float(data.get("step_efficiency", 0))
+            ),
+            trace_completeness=blend(
+                rule_scores.trace_completeness, float(data.get("trace_completeness", 0))
+            ),
             overall=rule_scores.overall,
             details={"judge": data, "rule": rule_scores.details},
         )

@@ -1,4 +1,5 @@
 """Reproducibility manifest — hardware/software pins for eval runs."""
+
 from __future__ import annotations
 
 import hashlib
@@ -87,9 +88,13 @@ def collect_manifest(
         },
         "git": _git_info(),
         "data": {
-            "tasks_path": str(data_path.relative_to(ROOT)) if data_path.is_relative_to(ROOT) else str(data_path),
+            "tasks_path": str(data_path.relative_to(ROOT))
+            if data_path.is_relative_to(ROOT)
+            else str(data_path),
             "tasks_sha256": file_sha256(data_path),
-            "task_count": sum(1 for ln in data_path.read_text(encoding="utf-8").splitlines() if ln.strip())
+            "task_count": sum(
+                1 for ln in data_path.read_text(encoding="utf-8").splitlines() if ln.strip()
+            )
             if data_path.exists()
             else 0,
         },

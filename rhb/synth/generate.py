@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Iterable
+from collections.abc import Iterable
 
 from rhb.tasks.schema import (
     CapabilityTag,
@@ -63,7 +63,8 @@ def _make_abstract(
     return (
         f"[{aid}] We investigate {domain} with {method}. "
         f"Experiments on {sample} report {metric} of {value}. "
-        f"We observe that the method {effect}, suggesting a trade-off between accuracy and efficiency. "
+        f"We observe that the method {effect}, suggesting a trade-off between "
+        f"accuracy and efficiency. "
         f"Limitations include limited ablations and potential distribution shift beyond {sample}."
     )
 
@@ -138,7 +139,9 @@ def _build_evidence_merge(
         sample = "ImageNet-1k" if difficulty != Difficulty.HARD else "multi-domain benchmark"
         metric = "top-1 accuracy" if i % 2 == 0 else "FLOPs reduction"
         value = f"{72 + i + variant}%" if i % 2 == 0 else f"{30 + i * 5}%"
-        abstracts.append(_make_abstract(task_id, i + 1, domain, method, effect, sample, metric, value))
+        abstracts.append(
+            _make_abstract(task_id, i + 1, domain, method, effect, sample, metric, value)
+        )
         evidence_ids.append(aid)
 
     question = (
@@ -159,7 +162,12 @@ def _build_evidence_merge(
             question=question,
         ),
         oracle=TaskOracle(
-            required_fields=["conclusion", "supporting_evidence", "opposing_evidence", "open_questions"],
+            required_fields=[
+                "conclusion",
+                "supporting_evidence",
+                "opposing_evidence",
+                "open_questions",
+            ],
             evidence_ids=evidence_ids,
             expected_conclusion=f"{method} shows mixed but promising evidence in {domain}.",
         ),
@@ -181,8 +189,16 @@ def _build_contradiction_find(
     contradiction_templates = [
         ("causal direction", "X causes Y", "Y causes X"),
         ("numeric conflict", "accuracy improves by 12%", "accuracy drops by 8%"),
-        ("sample scope", "results hold on in-distribution data", "fails on out-of-distribution data"),
-        ("mechanism claim", "gains come from better representation", "gains come from data augmentation only"),
+        (
+            "sample scope",
+            "results hold on in-distribution data",
+            "fails on out-of-distribution data",
+        ),
+        (
+            "mechanism claim",
+            "gains come from better representation",
+            "gains come from data augmentation only",
+        ),
     ]
     tpl = contradiction_templates[(variant - 1) % len(contradiction_templates)]
     contradiction_point = f"{tpl[0]}: '{tpl[1]}' vs '{tpl[2]}'"
@@ -204,7 +220,8 @@ def _build_contradiction_find(
         )
 
     question = (
-        "Identify contradictions across abstracts, explain likely causes, and propose reconciliation experiments. "
+        "Identify contradictions across abstracts, explain likely causes, "
+        "and propose reconciliation experiments. "
         "Return JSON with keys: contradictions, causes, reconciliation_experiments."
     )
 
@@ -255,7 +272,9 @@ def generate_tasks(
     return tasks
 
 
-def split_tasks(tasks: list[ResearchTask], test_ratio: float = 0.25) -> tuple[list[ResearchTask], list[ResearchTask]]:
+def split_tasks(
+    tasks: list[ResearchTask], test_ratio: float = 0.25
+) -> tuple[list[ResearchTask], list[ResearchTask]]:
     """Hold out one variant per capability×difficulty for test."""
     test_keys = {(t.capability_tag, t.difficulty, 4) for t in tasks}
     dev, test = [], []

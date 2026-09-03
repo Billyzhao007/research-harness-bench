@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Run or analyze factorial harness ablations (mock-safe analyze)."""
+
 from __future__ import annotations
 
 import argparse
 import json
 import random
 import subprocess
-import sys
 from pathlib import Path
 
 
@@ -15,7 +15,9 @@ def _load_overall(path: Path) -> dict[str, float]:
     return {r["task_id"]: float(r["scores"]["overall"]) for r in data}
 
 
-def _bootstrap_ci(diffs: list[float], b: int = 1000, alpha: float = 0.05) -> tuple[float, float, float]:
+def _bootstrap_ci(
+    diffs: list[float], b: int = 1000, alpha: float = 0.05
+) -> tuple[float, float, float]:
     if not diffs:
         return float("nan"), float("nan"), float("nan")
     mean = sum(diffs) / len(diffs)

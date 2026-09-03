@@ -4,6 +4,7 @@
 Fetches public arXiv Atom API over HTTP and maps abstracts into EM/CF-style tasks.
 Falls back to template expansion when network is unavailable.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,14 +30,14 @@ from rhb.tasks.schema import (
 ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
 
 DEFAULT_QUERIES = [
-    "cat:cs.LG AND ti:\"federated learning\"",
-    "cat:cs.LG AND ti:\"graph neural\"",
-    "cat:cs.AI AND ti:\"retrieval augmented\"",
-    "cat:cs.CV AND ti:\"diffusion\"",
-    "cat:cs.CL AND ti:\"large language\"",
-    "cat:cs.LG AND ti:\"reinforcement learning\"",
-    "cat:q-bio.BM AND ti:\"protein\"",
-    "cat:stat.ML AND ti:\"causal\"",
+    'cat:cs.LG AND ti:"federated learning"',
+    'cat:cs.LG AND ti:"graph neural"',
+    'cat:cs.AI AND ti:"retrieval augmented"',
+    'cat:cs.CV AND ti:"diffusion"',
+    'cat:cs.CL AND ti:"large language"',
+    'cat:cs.LG AND ti:"reinforcement learning"',
+    'cat:q-bio.BM AND ti:"protein"',
+    'cat:stat.ML AND ti:"causal"',
 ]
 
 
@@ -52,14 +53,18 @@ def fetch_arxiv(query: str, *, max_results: int = 8) -> list[dict]:
         }
     )
     url = f"{base}?{params}"
-    req = urllib.request.Request(url, headers={"User-Agent": "ResearchHarness-Bench/0.1 (curation)"})
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "ResearchHarness-Bench/0.1 (curation)"}
+    )
     with urllib.request.urlopen(req, timeout=30) as resp:
         raw = resp.read()
     root = ET.fromstring(raw)
     papers: list[dict] = []
     for entry in root.findall("a:entry", ATOM_NS):
         eid = (entry.findtext("a:id", default="", namespaces=ATOM_NS) or "").strip()
-        title = re.sub(r"\s+", " ", (entry.findtext("a:title", default="", namespaces=ATOM_NS) or "").strip())
+        title = re.sub(
+            r"\s+", " ", (entry.findtext("a:title", default="", namespaces=ATOM_NS) or "").strip()
+        )
         summary = re.sub(
             r"\s+", " ", (entry.findtext("a:summary", default="", namespaces=ATOM_NS) or "").strip()
         )
@@ -96,7 +101,12 @@ def _make_em_from_papers(papers: list[dict], idx: int, difficulty: Difficulty) -
             ),
         ),
         oracle=TaskOracle(
-            required_fields=["conclusion", "supporting_evidence", "opposing_evidence", "open_questions"],
+            required_fields=[
+                "conclusion",
+                "supporting_evidence",
+                "opposing_evidence",
+                "open_questions",
+            ],
             evidence_ids=evidence_ids,
             expected_conclusion="Evidence is mixed; claims require careful protocol alignment.",
         ),
@@ -118,7 +128,9 @@ def _make_cf_from_papers(papers: list[dict], idx: int, difficulty: Difficulty) -
         evidence_ids.append(aid)
         # lightly emphasize potential conflict phrasing for first two
         prefix = "Main claim conflicts with peer studies. " if i <= 2 else ""
-        abstracts.append(f"[{aid}] (arXiv:{p['arxiv_id']}) {prefix}{p['title']}. {p['abstract'][:900]}")
+        abstracts.append(
+            f"[{aid}] (arXiv:{p['arxiv_id']}) {prefix}{p['title']}. {p['abstract'][:900]}"
+        )
     return ResearchTask(
         task_id=task_id,
         capability_tag=CapabilityTag.CONTRADICTION_FIND,
@@ -187,7 +199,7 @@ def build_gold_50(*, use_arxiv: bool = True, sleep_s: float = 3.0) -> list[Resea
         for i, t in enumerate(more[:need]):
             t = t.model_copy(
                 update={
-                    "task_id": f"{t.task_id}-X{i+1}",
+                    "task_id": f"{t.task_id}-X{i + 1}",
                     "metadata": {**t.metadata, "source": "template_expand"},
                 }
             )

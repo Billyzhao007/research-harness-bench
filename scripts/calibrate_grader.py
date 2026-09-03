@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Calibrate rule grader vs human labels (offline stats)."""
+
 from __future__ import annotations
 
 import argparse
@@ -30,7 +31,7 @@ def _spearman(xs: list[float], ys: list[float]) -> float:
     rx, ry = rank(xs), rank(ys)
     mx = sum(rx) / n
     my = sum(ry) / n
-    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry, strict=False))
     denx = math.sqrt(sum((a - mx) ** 2 for a in rx))
     deny = math.sqrt(sum((b - my) ** 2 for b in ry))
     if denx == 0 or deny == 0:
@@ -105,11 +106,7 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    labeled = sum(
-        1
-        for row in rows
-        if (row.get("labels") or {}).get("task_success") is not None
-    )
+    labeled = sum(1 for row in rows if (row.get("labels") or {}).get("task_success") is not None)
 
     lines = [
         "# Grader 校准报告",
@@ -117,14 +114,16 @@ def main() -> None:
         f"- 人类标注条数：{len(rows)}",
         f"- 已填 task_success 标签：{labeled}",
         f"- 可配对条数（有标签且有 auto 分）：{len(paired)}",
-        f"- auto 分数索引：{len(auto)} tasks from `{args.results_root}` (+ legacy `{args.auto_dir}`)",
+        f"- auto 分数索引：{len(auto)} tasks from `{args.results_root}` "
+        f"(+ legacy `{args.auto_dir}`)",
         "",
     ]
     if not paired:
         lines += [
             "## 状态",
             "",
-            "尚无完整人类标签。请按 [ANNOTATION_STEPS.md](ANNOTATION_STEPS.md) 完成标注后重跑本脚本。",
+            "尚无完整人类标签。请按 [ANNOTATION_STEPS.md](ANNOTATION_STEPS.md) "
+            "完成标注后重跑本脚本。",
             "",
             "1. `python scripts/prepare_human_eval.py` 生成 `labels_template.jsonl`",
             "2. 复制为 `data/human_eval/labels.jsonl` 并填写 labels",

@@ -20,7 +20,8 @@ def acquire_lock() -> None:
         try:
             os.kill(int(pid), 0)
             raise EvalLockError(
-                f"Another eval is running (pid={pid}). Stop it first to avoid duplicate token usage."
+                f"Another eval is running (pid={pid}). "
+                "Stop it first to avoid duplicate token usage."
             )
         except (OSError, ValueError):
             LOCK_PATH.unlink(missing_ok=True)

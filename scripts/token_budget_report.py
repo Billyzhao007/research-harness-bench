@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Print token budget estimate for the frozen API eval matrix."""
+
 from __future__ import annotations
 
 import argparse
@@ -37,7 +38,7 @@ def build_matrix(*, n_models_dev: int, n_models_test: int, harness_ablations: in
         Cell("harness ablation minimal test", "test", 9, 1.5, 6_000, 1),
         Cell("harness ablation inline test", "test", 9, 3.5, 6_500, 1),
         Cell(
-            f"harness ablation structured test (extra configs)",
+            "harness ablation structured test (extra configs)",
             "test",
             9,
             4.0,

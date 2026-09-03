@@ -1,4 +1,5 @@
 """Minimal harness: single-shot act, no plan/branch/retrieve/verify phases."""
+
 from __future__ import annotations
 
 import json
@@ -118,11 +119,13 @@ class MinimalHarness(BaseHarness):
                 act_out = _mock_response(task)
                 tok = 40
             else:
-                recover = prompt + "\n\nPrevious output was invalid JSON. Return corrected JSON only."
+                recover = (
+                    prompt + "\n\nPrevious output was invalid JSON. Return corrected JSON only."
+                )
                 if self.config.recovery == "replan":
                     recover = (
-                        base
-                        + "\n\n## Phase: REPLAN\nRe-outline required fields, then return corrected JSON only."
+                        base + "\n\n## Phase: REPLAN\n"
+                        "Re-outline required fields, then return corrected JSON only."
                         + f"\n\nBad output was:\n{act_out[:1500]}"
                     )
                 act_out, tok = self._call_llm(model, recover)

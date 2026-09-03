@@ -111,10 +111,12 @@ def _evidence_grounding_score(artifact: TaskArtifact, oracle_ids: list[str]) -> 
             continue
         # Allow suffix match: oracle EM-E01-A1 vs cited A1 when unique
         short = ne.split("-")[-1] if "-" in ne else ne
-        if short and any(c == short or c.endswith("-" + short) or c.endswith(short) for c in cited):
-            # Only count short form if it appears as dedicated citation, not substring of raw text
-            if short in cited or any(c.endswith("-" + short) for c in cited):
-                hits += 1
+        if (
+            short
+            and any(c == short or c.endswith("-" + short) or c.endswith(short) for c in cited)
+            and (short in cited or any(c.endswith("-" + short) for c in cited))
+        ):
+            hits += 1
     return hits / len(oracle_ids)
 
 
@@ -227,7 +229,11 @@ def _schema_valid_score(structured: dict[str, Any], required_fields: list[str]) 
         if val is None or val == "" or val == [] or val == {}:
             continue
         # list-like fields should be lists
-        if field.endswith("s") and field not in ("hypothesis",) and not isinstance(val, (list, str)):
+        if (
+            field.endswith("s")
+            and field not in ("hypothesis",)
+            and not isinstance(val, (list, str))
+        ):
             continue
         hits += 1
     return hits / len(required_fields)
@@ -264,7 +270,9 @@ def parse_artifact(raw_response: str) -> TaskArtifact:
     if not isinstance(contradictions, list):
         contradictions = []
 
-    validation_steps = structured.get("validation_steps", structured.get("reconciliation_experiments", []))
+    validation_steps = structured.get(
+        "validation_steps", structured.get("reconciliation_experiments", [])
+    )
     if isinstance(validation_steps, str):
         validation_steps = [validation_steps]
     if not isinstance(validation_steps, list):
@@ -301,7 +309,7 @@ def grade_task(
     # Blend presence + schema validity
     field_score = 0.6 * field_score + 0.4 * schema_score
 
-    # Keywords only scored against structured content + hypotheses/validation — not full raw dump gaming
+    # Keywords scored on structured content + hypotheses/validation, not raw dump gaming
     structured_blob = json.dumps(structured, ensure_ascii=False) if structured else ""
     keyword_corpus = " ".join(
         [

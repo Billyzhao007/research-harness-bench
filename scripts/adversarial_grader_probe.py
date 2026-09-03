@@ -3,10 +3,11 @@
 
 结果写入 results/claims/grader_adversarial.json（可复现 claim）。
 """
+
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from rhb.graders.rule import grade_task, parse_artifact
@@ -52,8 +53,7 @@ def main() -> None:
         (
             "keyword_stuff_hf",
             hf,
-            "blah "
-            + " ".join(hf.oracle.hypothesis_keywords + hf.oracle.validation_steps),
+            "blah " + " ".join(hf.oracle.hypothesis_keywords + hf.oracle.validation_steps),
         ),
         (
             "shell_empty_em",
@@ -103,7 +103,7 @@ def main() -> None:
 
     free_pass = [r for r in rows if r["would_pass_0.6"]]
     payload = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "pass_threshold": 0.6,
         "n_probes": len(rows),
         "n_free_passes": len(free_pass),
@@ -127,8 +127,10 @@ def main() -> None:
         "",
         "## 漏洞（已修复）",
         "",
-        "HypothesisFork 任务 oracle 常无 `evidence_ids`。旧逻辑对 `evidence_grounding` 给满分 1.0，",
-        "叠加 `step_efficiency` / `trace_completeness`，使 HF-E04 超时 fallback（`task_success=0`）",
+        "HypothesisFork 任务 oracle 常无 `evidence_ids`。"
+        "旧逻辑对 `evidence_grounding` 给满分 1.0，",
+        "叠加 `step_efficiency` / `trace_completeness`，"
+        "使 HF-E04 超时 fallback（`task_success=0`）",
         "仍得到 `overall=0.6` 并判定 pass。",
         "",
         "## 修复",
@@ -154,7 +156,7 @@ def main() -> None:
             "",
             "复现：`uv run python scripts/adversarial_grader_probe.py`",
             "",
-            f"机器可读：[`results/claims/grader_adversarial.json`](../results/claims/grader_adversarial.json)",
+            "机器可读：[`results/claims/grader_adversarial.json`](../results/claims/grader_adversarial.json)",
             "",
         ]
     )

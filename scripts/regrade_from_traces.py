@@ -3,6 +3,7 @@
 
 用于修复 grader 后刷新历史结果，避免对外数字仍来自漏洞版评分。
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,7 +38,11 @@ def _trace_from_row(row: dict) -> TaskTrace:
     steps = [TraceStep(**s) for s in (t.get("steps") or [])]
     art_raw = t.get("artifact") or {}
     if art_raw.get("raw_response"):
-        artifact = TaskArtifact(**art_raw) if "structured" in art_raw else parse_artifact(art_raw["raw_response"])
+        artifact = (
+            TaskArtifact(**art_raw)
+            if "structured" in art_raw
+            else parse_artifact(art_raw["raw_response"])
+        )
         if not isinstance(artifact, TaskArtifact):
             artifact = parse_artifact(str(art_raw.get("raw_response", "")))
     else:

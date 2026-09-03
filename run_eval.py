@@ -108,9 +108,13 @@ def main() -> None:
         default=12000,
         help="structured evidence_store 注入 ACT 的字符上限（与 context-budget 正交）",
     )
-    parser.add_argument("--branch-policy", default="parallel", choices=["parallel", "sequential", "none"])
+    parser.add_argument(
+        "--branch-policy", default="parallel", choices=["parallel", "sequential", "none"]
+    )
     parser.add_argument("--evidence-store", default="inline", choices=["inline", "structured"])
-    parser.add_argument("--recovery", default="retry_once", choices=["none", "retry_once", "replan"])
+    parser.add_argument(
+        "--recovery", default="retry_once", choices=["none", "retry_once", "replan"]
+    )
     parser.add_argument("--limit", type=int, default=0, help="Evaluate first N tasks only")
     parser.add_argument("--harness", default="reference", choices=["reference", "minimal"])
     parser.add_argument(
@@ -118,7 +122,9 @@ def main() -> None:
         default="",
         help="If set, write results to results/runs/{run_id}/ (flat, for matrix batches)",
     )
-    parser.add_argument("--no-lock", action="store_true", help="Allow concurrent eval (not recommended)")
+    parser.add_argument(
+        "--no-lock", action="store_true", help="Allow concurrent eval (not recommended)"
+    )
     args = parser.parse_args()
 
     if not args.mock and not args.no_lock:

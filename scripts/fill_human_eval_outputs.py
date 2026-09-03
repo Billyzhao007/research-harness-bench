@@ -3,6 +3,7 @@
 
 人工 labels 保持 null；写出标注说明。
 """
+
 from __future__ import annotations
 
 import argparse
@@ -60,7 +61,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", default="data/human_eval/pack_60.jsonl")
     parser.add_argument("--out", default="data/human_eval/pack_60_filled.jsonl")
-    parser.add_argument("--results-root", default="results/runs", help="primary traces dir (also scans results/)")
+    parser.add_argument(
+        "--results-root", default="results/runs", help="primary traces dir (also scans results/)"
+    )
     parser.add_argument(
         "--refresh",
         action="store_true",
@@ -75,7 +78,8 @@ def main() -> None:
     args = parser.parse_args()
 
     pack_path = Path(args.pack)
-    rows = [json.loads(l) for l in pack_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    lines = pack_path.read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in lines if line.strip()]
     roots = [Path(args.results_root), Path("results")]
     traces = _index_traces(roots)
     tasks = _task_map([Path("data"), Path("data/v2"), Path("data/enhanced")])

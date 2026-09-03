@@ -4,9 +4,8 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 METRICS = [
     "overall",
@@ -101,13 +100,14 @@ def aggregate(results_dir: Path, split: str) -> list[dict]:
 
 
 def to_markdown(rows: list[dict], split: str) -> str:
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    ts = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         "# ResearchHarness-Bench Leaderboard",
         "",
         f"> Auto-generated at {ts} | split=`{split}` | harness=`reference`",
         "",
-        "| Rank | Model | Tasks | Overall | Task Success | Evidence | Branch | Efficiency | Trace |",
+        "| Rank | Model | Tasks | Overall | Task Success | Evidence | "
+        "Branch | Efficiency | Trace |",
         "|---:|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     if not rows:

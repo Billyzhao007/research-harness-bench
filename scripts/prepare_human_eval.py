@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prepare human-eval artifacts from matrix traces (zero API)."""
+
 from __future__ import annotations
 
 import argparse
@@ -43,7 +44,8 @@ def _write_annotation_sheet(rows: list[dict], out: Path) -> None:
     ]
     for row in rows:
         lines += [
-            f"## {row['sample_id']} — {row['task_id']} ({row['capability_tag']}, {row['difficulty']})",
+            f"## {row['sample_id']} — {row['task_id']} "
+            f"({row['capability_tag']}, {row['difficulty']})",
             "",
             "### Question",
             "",

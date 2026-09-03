@@ -1,4 +1,5 @@
 """llm_enhance abstracts 归一：list[dict] / dict[id→text] 均应变成 list[str]。"""
+
 from __future__ import annotations
 
 from rhb.synth.generate import generate_tasks

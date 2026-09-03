@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Real-time Night Sprint progress dashboard (terminal or browser)."""
+
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -43,13 +43,12 @@ def _count_jsonl(path: Path) -> int:
 
 def _eval_progress(split: str, model: str) -> tuple[int, int, float | None]:
     """Return (done, total, avg_overall)."""
-    total = _count_jsonl(ROOT / "data" / "dev" / "tasks.jsonl") if split == "dev" else _count_jsonl(
-        ROOT / "data" / "test" / "tasks.jsonl"
+    total = (
+        _count_jsonl(ROOT / "data" / "dev" / "tasks.jsonl")
+        if split == "dev"
+        else _count_jsonl(ROOT / "data" / "test" / "tasks.jsonl")
     )
-    if split == "dev":
-        total = 27
-    else:
-        total = 9
+    total = 27 if split == "dev" else 9
     model_dir = model.replace("/", "_")
     results = ROOT / "results" / split / model_dir / "results.json"
     traces = ROOT / "results" / split / model_dir / "traces.jsonl"
@@ -80,7 +79,12 @@ def _detect_phase(log_lines: list[str]) -> str:
 def _current_line(log_lines: list[str]) -> str:
     for ln in reversed(log_lines):
         s = ln.strip()
-        if s and not s.startswith("Time now") and not s.startswith("Nightly") and not s.startswith("Budget"):
+        if (
+            s
+            and not s.startswith("Time now")
+            and not s.startswith("Nightly")
+            and not s.startswith("Budget")
+        ):
             if s.startswith("Used:") or s.startswith("Remaining:") or s.startswith("API calls:"):
                 continue
             if s.startswith("Ledger:"):
@@ -111,7 +115,7 @@ def collect_status() -> dict:
     if LEDGER.exists():
         ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
 
-    enhanced = _count_jsonl(ENHANCE_CKPT)  # legacy checkpoint; not used in eval-only pipeline
+    _count_jsonl(ENHANCE_CKPT)  # legacy checkpoint; not used in eval-only pipeline
     dev_done, dev_total, dev_avg = _eval_progress("dev", "GLM-5.2")
     test_done, test_total, test_avg = _eval_progress("test", "GLM-5.2")
 
@@ -178,9 +182,9 @@ def render_terminal(st: dict) -> str:
         f"  当前: {st['current_line']}",
         "",
         f"  dev   {_bar(st['dev']['done'], st['dev']['total'])}"
-        + (f"  avg={st['dev']['avg']:.3f}" if st['dev']['avg'] is not None else ""),
+        + (f"  avg={st['dev']['avg']:.3f}" if st["dev"]["avg"] is not None else ""),
         f"  test  {_bar(st['test']['done'], st['test']['total'])}"
-        + (f"  avg={st['test']['avg']:.3f}" if st['test']['avg'] is not None else ""),
+        + (f"  avg={st['test']['avg']:.3f}" if st["test"]["avg"] is not None else ""),
         "",
         "  Token",
         f"    已用 {st['token']['used']:,} / {st['token']['budget']:,}  "
@@ -209,18 +213,22 @@ HTML_PAGE = """<!DOCTYPE html>
 <title>RHB Night Progress</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #0d1117; color: #c9d1d9; margin: 0; padding: 24px; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #0d1117; color: #c9d1d9; margin: 0; padding: 24px; }
   h1 { font-size: 1.1rem; color: #58a6ff; margin: 0 0 8px; }
   .meta { color: #8b949e; font-size: 0.85rem; margin-bottom: 20px; }
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 16px; margin-bottom: 16px; }
   .phase { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-  .phase span { padding: 4px 10px; border-radius: 4px; border: 1px solid #30363d; font-size: 0.8rem; }
+  .phase span { padding: 4px 10px; border-radius: 4px;
+    border: 1px solid #30363d; font-size: 0.8rem; }
   .phase span.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
   .phase span.done { background: #238636; border-color: #238636; color: #fff; }
   .bar { height: 10px; background: #21262d; border-radius: 4px; overflow: hidden; margin: 6px 0; }
   .bar > i { display: block; height: 100%; background: linear-gradient(90deg,#238636,#3fb950); }
   .row { margin: 10px 0; }
-  .log { font-size: 0.75rem; color: #8b949e; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+  .log { font-size: 0.75rem; color: #8b949e; white-space: pre-wrap;
+    max-height: 200px; overflow-y: auto; }
   .current { color: #f0883e; font-weight: bold; }
 </style>
 </head>
@@ -262,7 +270,8 @@ async function tick() {
     bar('test', s.test.done, s.test.total, testExtra);
   document.getElementById('token').innerHTML =
     `Token: ${s.token.used.toLocaleString()} / ${s.token.budget.toLocaleString()} ` +
-    `(${(s.token.pct||0).toFixed(2)}%) · 剩余 ${s.token.remaining.toLocaleString()} · calls ${s.token.calls}`;
+    `(${(s.token.pct||0).toFixed(2)}%) · 剩余 ${s.token.remaining.toLocaleString()} · `
+    + `calls ${s.token.calls}`;
   document.getElementById('log').textContent = (s.log_tail || []).join('\\n');
 }
 tick(); setInterval(tick, 3000);

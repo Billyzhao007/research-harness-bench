@@ -8,10 +8,10 @@ from openai import OpenAI
 
 from rhb.config import get_llm_client_config
 from rhb.tasks.schema import ResearchTask
-from rhb.token_budget import TokenBudgetExceeded, check_budget, record_usage
+from rhb.token_budget import check_budget, record_usage
 
-
-ENHANCE_PROMPT = """You are a research benchmark data engineer. Enhance the benchmark task JSON below.
+ENHANCE_PROMPT = """You are a research benchmark data engineer.
+Enhance the benchmark task JSON below.
 
 Requirements:
 1. Keep task_id, capability_tag, difficulty, variant, oracle fields unchanged
@@ -51,9 +51,7 @@ def _normalize_abstracts(abstracts: Any, task_id: str) -> list[str]:
             else:
                 items.append({"id": str(key), "text": str(val)})
         abstracts = items
-    elif isinstance(abstracts, str):
-        abstracts = [abstracts]
-    elif not isinstance(abstracts, list):
+    elif isinstance(abstracts, str) or not isinstance(abstracts, list):
         abstracts = [abstracts]
 
     normalized: list[str] = []
@@ -61,7 +59,7 @@ def _normalize_abstracts(abstracts: Any, task_id: str) -> list[str]:
         if isinstance(item, str):
             normalized.append(item)
         elif isinstance(item, dict):
-            eid = str(item.get("id", f"{task_id}-A{i+1}"))
+            eid = str(item.get("id", f"{task_id}-A{i + 1}"))
             text = str(item.get("text", item.get("content", item.get("abstract", ""))))
             if not text:
                 # 避免把整个 dict 丢进 pydantic 前未转字符串
@@ -103,11 +101,17 @@ def _normalize_task_dict(data: dict[str, Any], original: ResearchTask) -> dict[s
     if "rubric_weights" not in data:
         data["rubric_weights"] = original.rubric_weights.model_dump()
 
-    data["metadata"] = {**original.metadata, **data.get("metadata", {}), "enhance_status": "llm_enhanced"}
+    data["metadata"] = {
+        **original.metadata,
+        **data.get("metadata", {}),
+        "enhance_status": "llm_enhanced",
+    }
     return data
 
 
-def enhance_task(task: ResearchTask, *, model: str | None = None, timeout: float = 120.0) -> ResearchTask:
+def enhance_task(
+    task: ResearchTask, *, model: str | None = None, timeout: float = 120.0
+) -> ResearchTask:
     if os.getenv("RHB_TOKEN_ENFORCE", "1") == "1":
         check_budget(estimated=12_000)
     client, default_model = _client()

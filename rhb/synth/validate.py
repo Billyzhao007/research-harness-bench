@@ -19,18 +19,21 @@ def validate_task(task: ResearchTask) -> list[str]:
         if eid not in abstract_ids and task.input.abstracts:
             errors.append(f"oracle evidence_id {eid} missing from abstracts")
 
-    if task.capability_tag == CapabilityTag.HYPOTHESIS_FORK:
-        if len(task.oracle.required_fields) < 3:
-            errors.append("HypothesisFork needs >=3 required fields")
+    if (
+        task.capability_tag == CapabilityTag.HYPOTHESIS_FORK
+        and len(task.oracle.required_fields) < 3
+    ):
+        errors.append("HypothesisFork needs >=3 required fields")
 
-    if task.capability_tag == CapabilityTag.CONTRADICTION_FIND:
-        if len(task.oracle.contradiction_points) < 1:
-            errors.append("ContradictionFind needs contradiction_points")
+    if (
+        task.capability_tag == CapabilityTag.CONTRADICTION_FIND
+        and len(task.oracle.contradiction_points) < 1
+    ):
+        errors.append("ContradictionFind needs contradiction_points")
         if len(task.input.abstracts) < 2:
             errors.append("ContradictionFind needs >=2 abstracts")
 
-    if task.capability_tag == CapabilityTag.EVIDENCE_MERGE:
-        if len(task.input.abstracts) < 2:
-            errors.append("EvidenceMerge needs >=2 abstracts")
+    if task.capability_tag == CapabilityTag.EVIDENCE_MERGE and len(task.input.abstracts) < 2:
+        errors.append("EvidenceMerge needs >=2 abstracts")
 
     return errors

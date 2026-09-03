@@ -21,7 +21,9 @@ def main() -> None:
     parser.add_argument("--output-dir", default="data/enhanced")
     parser.add_argument("--limit", type=int, default=0, help="0 = all tasks")
     parser.add_argument("--sleep", type=float, default=1.0, help="seconds between API calls")
-    parser.add_argument("--only-capability", choices=["HypothesisFork", "EvidenceMerge", "ContradictionFind"])
+    parser.add_argument(
+        "--only-capability", choices=["HypothesisFork", "EvidenceMerge", "ContradictionFind"]
+    )
     args = parser.parse_args()
 
     tasks = generate_tasks()

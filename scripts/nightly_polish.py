@@ -49,11 +49,17 @@ def main() -> None:
         default=0,
         help="Deprecated: LLM enhance calls (default 0 — use curate_arxiv offline instead)",
     )
-    parser.add_argument("--eval-limit", type=int, default=9, help="Max eval tasks per model (default 9=test)")
+    parser.add_argument(
+        "--eval-limit", type=int, default=9, help="Max eval tasks per model (default 9=test)"
+    )
     parser.add_argument("--split", default="test")
     parser.add_argument("--data-dir", default="data")
-    parser.add_argument("--models", nargs="*", default=None, help="Override models (default: first from env)")
-    parser.add_argument("--fast", action="store_true", default=True, help="Use RHB_FAST=1 (fewer API steps)")
+    parser.add_argument(
+        "--models", nargs="*", default=None, help="Override models (default: first from env)"
+    )
+    parser.add_argument(
+        "--fast", action="store_true", default=True, help="Use RHB_FAST=1 (fewer API steps)"
+    )
     args = parser.parse_args()
 
     if not args.force and not in_nightly_window():
@@ -96,7 +102,16 @@ def main() -> None:
                 ],
                 extra_env=fast_env,
             )
-            run([py, "scripts/merge_enhanced.py", "--enhanced-dir", "data/enhanced_partial", "--output-dir", "data/enhanced"])
+            run(
+                [
+                    py,
+                    "scripts/merge_enhanced.py",
+                    "--enhanced-dir",
+                    "data/enhanced_partial",
+                    "--output-dir",
+                    "data/enhanced",
+                ]
+            )
             args.data_dir = "data/enhanced"
             log["steps"].append({"enhance": f"ok (max={args.enhance_max})"})
         except subprocess.CalledProcessError as exc:

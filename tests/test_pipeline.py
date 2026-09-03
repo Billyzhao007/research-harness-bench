@@ -6,7 +6,7 @@ from rhb.graders.rule import grade_task, parse_artifact
 from rhb.harness.reference import ReferenceHarness
 from rhb.synth.generate import generate_tasks, split_tasks
 from rhb.tasks.loader import load_tasks, save_tasks
-from rhb.tasks.schema import CapabilityTag, Difficulty
+from rhb.tasks.schema import CapabilityTag
 
 
 def test_generate_36_tasks():
@@ -64,8 +64,12 @@ def test_minimal_harness_mock():
 def test_sequential_branch_mock():
     from rhb.tasks.schema import HarnessConfig
 
-    task = next(t for t in generate_tasks(variants=1) if t.capability_tag == CapabilityTag.HYPOTHESIS_FORK)
-    harness = ReferenceHarness(config=HarnessConfig(branch_policy="sequential", recovery="replan"), mock=True)
+    task = next(
+        t for t in generate_tasks(variants=1) if t.capability_tag == CapabilityTag.HYPOTHESIS_FORK
+    )
+    harness = ReferenceHarness(
+        config=HarnessConfig(branch_policy="sequential", recovery="replan"), mock=True
+    )
     trace = harness.run_task(task, model="mock")
     assert any(s.phase == "branch" for s in trace.steps)
     assert trace.artifact.structured
@@ -75,4 +79,3 @@ def test_parse_artifact_json():
     raw = json.dumps({"hypotheses": ["h1", "h2"], "validation_steps": ["v1"], "rationale": "r"})
     art = parse_artifact(raw)
     assert len(art.hypotheses) == 2
-

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from rhb.tasks.schema import EvalResult
 
-
 METRICS = [
     "overall",
     "task_success",
@@ -22,7 +21,9 @@ def load_results(path: Path) -> list[EvalResult]:
     return [EvalResult.model_validate(r) for r in data]
 
 
-def aggregate_by_capability(results: list[EvalResult], task_capability: dict[str, str]) -> dict[str, dict[str, float]]:
+def aggregate_by_capability(
+    results: list[EvalResult], task_capability: dict[str, str]
+) -> dict[str, dict[str, float]]:
     buckets: dict[str, list[EvalResult]] = defaultdict(list)
     for r in results:
         cap = task_capability.get(r.task_id, "unknown")
@@ -36,7 +37,9 @@ def aggregate_by_capability(results: list[EvalResult], task_capability: dict[str
     return summary
 
 
-def aggregate_by_difficulty(results: list[EvalResult], task_difficulty: dict[str, str]) -> dict[str, dict[str, float]]:
+def aggregate_by_difficulty(
+    results: list[EvalResult], task_difficulty: dict[str, str]
+) -> dict[str, dict[str, float]]:
     buckets: dict[str, list[EvalResult]] = defaultdict(list)
     for r in results:
         buckets[task_difficulty.get(r.task_id, "unknown")].append(r)
@@ -58,12 +61,16 @@ def write_report(
     model: str,
     harness: str,
 ) -> None:
-    task_capability = {tid: meta.get("capability_tag", "unknown") for tid, meta in task_meta.items()}
+    task_capability = {
+        tid: meta.get("capability_tag", "unknown") for tid, meta in task_meta.items()
+    }
     task_difficulty = {tid: meta.get("difficulty", "unknown") for tid, meta in task_meta.items()}
 
     by_cap = aggregate_by_capability(results, task_capability)
     by_diff = aggregate_by_difficulty(results, task_difficulty)
-    overall = {m: sum(getattr(r.scores, m) for r in results) / max(len(results), 1) for m in METRICS}
+    overall = {
+        m: sum(getattr(r.scores, m) for r in results) / max(len(results), 1) for m in METRICS
+    }
 
     lines = [
         f"# Evaluation Report: {model}",
@@ -81,11 +88,20 @@ def write_report(
     for cap, s in sorted(by_cap.items()):
         lines.append(
             f"| {cap} | {int(s['count'])} | {s['overall']:.3f} | {s['task_success']:.3f} | "
-            f"{s['evidence_grounding']:.3f} | {s['branch_utility']:.3f} | {s['step_efficiency']:.3f} | "
-            f"{s['trace_completeness']:.3f} | {s['pass_rate']:.0%} |"
+            f"{s['evidence_grounding']:.3f} | {s['branch_utility']:.3f} | "
+            f"{s['step_efficiency']:.3f} | {s['trace_completeness']:.3f} | "
+            f"{s['pass_rate']:.0%} |"
         )
 
-    lines.extend(["", "## By Difficulty", "", "| Difficulty | Count | Overall | Pass |", "|---|---:|---:|---:|"])
+    lines.extend(
+        [
+            "",
+            "## By Difficulty",
+            "",
+            "| Difficulty | Count | Overall | Pass |",
+            "|---|---:|---:|---:|",
+        ]
+    )
     for diff, s in sorted(by_diff.items()):
         lines.append(f"| {diff} | {int(s['count'])} | {s['overall']:.3f} | {s['pass_rate']:.0%} |")
 

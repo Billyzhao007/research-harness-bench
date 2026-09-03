@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 from pathlib import Path
 
@@ -40,11 +39,18 @@ def main() -> None:
                 continue
             ledger = load_ledger()
             if ledger.remaining < 12_000:
-                print(f"Token budget low ({ledger.remaining:,} remaining), stopping enhance.", flush=True)
+                print(
+                    f"Token budget low ({ledger.remaining:,} remaining), stopping enhance.",
+                    flush=True,
+                )
                 task.metadata["enhance_status"] = "budget_skip"
                 enhanced.append(task)
                 continue
-            print(f"[{i}/{len(tasks)}] LLM enhance {task.task_id}... (remaining {ledger.remaining:,})", flush=True)
+            print(
+                f"[{i}/{len(tasks)}] LLM enhance {task.task_id}... "
+                f"(remaining {ledger.remaining:,})",
+                flush=True,
+            )
             try:
                 new_task = enhance_task(task)
                 errs = validate_task(new_task)
@@ -69,6 +75,7 @@ def main() -> None:
             ckpt.parent.mkdir(parents=True, exist_ok=True)
             with ckpt.open("a", encoding="utf-8") as f:
                 import json
+
                 f.write(json.dumps(enhanced[-1].model_dump(mode="json"), ensure_ascii=False) + "\n")
             time.sleep(args.sleep)
         else:
