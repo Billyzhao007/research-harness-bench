@@ -29,6 +29,7 @@ results/reports/
 results/baseline_*.json
 results/token_ledger.json
 results/progress*
+results/usage_report.json
 results/*.log
 !results/claims/
 !results/claims/**

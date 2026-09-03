@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
-Nightly polish runner — GMT+8 21:00–09:00, token-budget aware.
+Nightly eval runner — GMT+8 21:00–09:00, token-budget aware.
 
-Default budget: 100M tokens/night (bidirectional). Conservative defaults to avoid overrun:
-- enhance: max 4 abstract tasks
-- eval: 1 model, 9 tasks (test split), fast harness mode
+Eval only (no LLM data enhance). Default: 1 model, test split.
 """
 
 from __future__ import annotations
@@ -22,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TZ = ZoneInfo("Asia/Shanghai")
 
 # Rough estimates for planning (bidirectional tokens per unit)
-EST_ENHANCE = 12_000
 EST_EVAL_TASK_FAST = 15_000
 EST_EVAL_TASK_FULL = 40_000
 
@@ -46,7 +43,12 @@ def run(cmd: list[str], extra_env: dict[str, str] | None = None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--force", action="store_true")
-    parser.add_argument("--enhance-max", type=int, default=4, help="Max LLM enhance calls (default 4)")
+    parser.add_argument(
+        "--enhance-max",
+        type=int,
+        default=0,
+        help="Deprecated: LLM enhance calls (default 0 — use curate_arxiv offline instead)",
+    )
     parser.add_argument("--eval-limit", type=int, default=9, help="Max eval tasks per model (default 9=test)")
     parser.add_argument("--split", default="test")
     parser.add_argument("--data-dir", default="data")
@@ -67,19 +69,20 @@ def main() -> None:
     from rhb.token_budget import load_ledger
 
     ledger = load_ledger()
-    planned = args.enhance_max * EST_ENHANCE + args.eval_limit * (
-        EST_EVAL_TASK_FAST if args.fast else EST_EVAL_TASK_FULL
-    )
+    planned = args.eval_limit * (EST_EVAL_TASK_FAST if args.fast else EST_EVAL_TASK_FULL)
+    if args.enhance_max > 0:
+        planned += args.enhance_max * 12_000
     print(f"Planned usage ~{planned:,} tokens | remaining {ledger.remaining:,}")
     if planned > ledger.remaining:
         print("WARNING: planned usage exceeds remaining budget; reducing scope.")
-        args.enhance_max = min(args.enhance_max, max(0, ledger.remaining // EST_ENHANCE))
+        args.enhance_max = min(args.enhance_max, max(0, ledger.remaining // 12_000))
         args.eval_limit = min(args.eval_limit, max(1, ledger.remaining // EST_EVAL_TASK_FAST))
 
     fast_env = {"RHB_FAST": "1"} if args.fast else {}
 
-    # Step 1: selective enhance
+    # Step 1 (optional, deprecated): LLM enhance — default off
     if args.enhance_max > 0:
+        print("WARN: --enhance-max > 0 is deprecated; prefer scripts/curate_arxiv.py (offline)")
         try:
             run(
                 [

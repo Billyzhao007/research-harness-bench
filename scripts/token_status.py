@@ -33,6 +33,20 @@ def main() -> None:
     print(f"Used:             {ledger.used:,} ({ledger.used/ledger.budget*100:.2f}%)")
     print(f"Remaining:        {ledger.remaining:,}")
     print(f"API calls:        {ledger.calls}")
+    if ledger.events:
+        from collections import defaultdict
+        import re
+
+        by_model: dict[str, int] = defaultdict(int)
+        for ev in ledger.events:
+            detail = ev.get("detail", "")
+            m = re.search(r"model=([^\s,]+)", detail)
+            if m:
+                by_model[m.group(1)] += int(ev.get("tokens", 0))
+        if by_model:
+            print("By model:")
+            for name, tok in sorted(by_model.items(), key=lambda x: -x[1]):
+                print(f"  {name}: {tok:,}")
     if LEDGER_PATH.exists():
         print(f"Ledger:           {LEDGER_PATH}")
 

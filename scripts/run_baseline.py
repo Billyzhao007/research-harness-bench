@@ -19,23 +19,30 @@ def main() -> None:
         nargs="+",
         default=["mock-gpt-4o-mini", "mock-claude-3-5-sonnet", "mock-deepseek-v3"],
     )
-    parser.add_argument("--mock", action="store_true", help="Use mock responses")
-    parser.add_argument("--real", action="store_true", help="Force real API (default if OPENAI_API_KEY set)")
+    parser.add_argument("--mock", action="store_true", help="Use mock responses (default)")
+    parser.add_argument("--real", action="store_true", help="Use real API — must be explicit")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
-    load_dotenv = None
     try:
         from rhb.config import load_dotenv as _ld
+
         _ld()
     except ImportError:
         pass
 
     models = args.models
-    if os.getenv("RHB_BASELINE_MODELS") and args.models == ["mock-gpt-4o-mini", "mock-claude-3-5-sonnet", "mock-deepseek-v3"]:
+    if os.getenv("RHB_BASELINE_MODELS") and args.models == [
+        "mock-gpt-4o-mini",
+        "mock-claude-3-5-sonnet",
+        "mock-deepseek-v3",
+    ]:
         models = os.getenv("RHB_BASELINE_MODELS", "").split()
 
-    use_mock = args.mock or (not args.real and not os.getenv("OPENAI_API_KEY"))
+    # Default mock always; API only when --real is passed explicitly
+    use_mock = not args.real
+    if args.mock:
+        use_mock = True
 
     for model in models:
         cmd = [

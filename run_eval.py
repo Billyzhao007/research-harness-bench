@@ -13,6 +13,7 @@ from rhb.graders.rule import grade_task
 from rhb.harness.minimal import MinimalHarness
 from rhb.harness.reference import ReferenceHarness
 from rhb.harness.tracing import append_trace
+from rhb.repro import collect_manifest, write_manifest
 from rhb.tasks.loader import load_tasks
 from rhb.tasks.schema import EvalResult, HarnessConfig
 from rhb.token_budget import TokenBudgetExceeded, load_ledger
@@ -112,6 +113,11 @@ def main() -> None:
     parser.add_argument("--recovery", default="retry_once", choices=["none", "retry_once", "replan"])
     parser.add_argument("--limit", type=int, default=0, help="Evaluate first N tasks only")
     parser.add_argument("--harness", default="reference", choices=["reference", "minimal"])
+    parser.add_argument(
+        "--run-id",
+        default="",
+        help="If set, write results to results/runs/{run_id}/ (flat, for matrix batches)",
+    )
     parser.add_argument("--no-lock", action="store_true", help="Allow concurrent eval (not recommended)")
     args = parser.parse_args()
 
@@ -134,7 +140,10 @@ def _run_main(args: argparse.Namespace) -> None:
     model_tag = args.model.replace("/", "_")
     harness_tag = args.harness if args.harness != "reference" else ""
     out_name = f"{model_tag}__{harness_tag}" if harness_tag else model_tag
-    output_dir = Path(args.output_dir) / args.split / out_name
+    if args.run_id:
+        output_dir = Path(args.output_dir) / "runs" / args.run_id
+    else:
+        output_dir = Path(args.output_dir) / args.split / out_name
 
     config = HarnessConfig(
         context_budget=args.context_budget,
@@ -143,6 +152,17 @@ def _run_main(args: argparse.Namespace) -> None:
         evidence_store=args.evidence_store,
         recovery=args.recovery,
     )
+
+    if not args.mock:
+        manifest = collect_manifest(
+            split=args.split,
+            model=args.model,
+            harness=args.harness,
+            harness_config=config.model_dump(),
+            data_path=data_path,
+            mock=args.mock,
+        )
+        write_manifest(manifest, output_dir)
 
     results = run_eval(
         data_path=data_path,

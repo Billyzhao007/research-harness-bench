@@ -1,4 +1,9 @@
 # Factorial 分析结果
 
-未找到成对的 test/reference 与 test/minimal 结果。
-请先完成 Night 2 消融，或指定 --ref / --minimal。
+- reference: `results/claims_runs/test/GLM-5.2/results.json`
+- minimal: `results/test/mock-model__minimal/results.json`
+- n paired tasks: 1
+- mean(reference − minimal): -0.072
+- bootstrap 95% CI: [-0.072, -0.072]
+
+注：n=9 时结论标为 preliminary。

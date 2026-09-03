@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# API Night 2: 2026-09-01 21:00 – 2026-09-02 09:00 GMT+8
-# Second model + minimal vs reference ablation on test
+# Eval-only Night 2: second model dev + minimal vs reference ablation on test
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=.
@@ -8,9 +7,9 @@ export RHB_TOKEN_ENFORCE=1
 export RHB_FAST=0
 
 MODEL2="${RHB_NIGHT2_MODEL:-GLM-5.2[1M]}"
-DATA_DIR=data
-if [[ -f data/enhanced/dev/tasks.jsonl ]]; then
-  DATA_DIR=data/enhanced
+DATA_DIR="${RHB_DATA_DIR:-data}"
+if [[ -f data/v2/dev/tasks.jsonl ]]; then
+  DATA_DIR="${RHB_DATA_DIR:-data/v2}"
 fi
 
 python scripts/token_status.py

@@ -22,9 +22,8 @@ LEDGER = ROOT / "results" / "token_ledger.json"
 ENHANCE_CKPT = ROOT / "data" / "enhanced_partial" / "checkpoint.jsonl"
 
 STEPS = [
-    ("step1", "Step1 数据增强 (≤12)", r"Step1|enhance"),
-    ("step2", "Step2 GLM-5.2 dev", r"Step2|dev"),
-    ("step3", "Step3 GLM-5.2 test", r"Step3|test"),
+    ("step1", "Step1 GLM-5.2 dev", r"Step1|split dev"),
+    ("step2", "Step2 GLM-5.2 test", r"Step2|split test"),
     ("done", "完成", r"Night1 done|Night2 done"),
 ]
 
@@ -71,11 +70,9 @@ def _detect_phase(log_lines: list[str]) -> str:
     text = "\n".join(log_lines)
     if "Night1 done" in text or "Night2 done" in text:
         return "done"
-    if "Step3" in text or "split test" in text:
-        return "step3"
-    if "Step2" in text or "split dev" in text:
+    if "Step2" in text or "split test" in text:
         return "step2"
-    if "Step1" in text or "enhance" in text.lower():
+    if "Step1" in text or "split dev" in text:
         return "step1"
     return "idle"
 
@@ -114,7 +111,7 @@ def collect_status() -> dict:
     if LEDGER.exists():
         ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
 
-    enhanced = _count_jsonl(ENHANCE_CKPT)
+    enhanced = _count_jsonl(ENHANCE_CKPT)  # legacy checkpoint; not used in eval-only pipeline
     dev_done, dev_total, dev_avg = _eval_progress("dev", "GLM-5.2")
     test_done, test_total, test_avg = _eval_progress("test", "GLM-5.2")
 
@@ -133,8 +130,6 @@ def collect_status() -> dict:
         "updated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
         "phase": phase,
         "current_line": _current_line(active_log),
-        "enhanced_done": enhanced,
-        "enhanced_target": 12,
         "dev": {"done": dev_done, "total": dev_total, "avg": dev_avg},
         "test": {"done": test_done, "total": test_total, "avg": test_avg},
         "token": {
@@ -172,7 +167,7 @@ def render_terminal(st: dict) -> str:
         "  流水线",
         "  ─────────────────────────────────────────────────────────────",
     ]
-    phase_order = ["step1", "step2", "step3", "done"]
+    phase_order = ["step1", "step2", "done"]
     cur_idx = phase_order.index(st["phase"]) if st["phase"] in phase_order else -1
     for i, (key, label, _) in enumerate(STEPS):
         mark = "▶" if key == st["phase"] else ("✓" if cur_idx > i else " ")
@@ -182,7 +177,6 @@ def render_terminal(st: dict) -> str:
         "",
         f"  当前: {st['current_line']}",
         "",
-        f"  增强  {_bar(st['enhanced_done'], st['enhanced_target'])}",
         f"  dev   {_bar(st['dev']['done'], st['dev']['total'])}"
         + (f"  avg={st['dev']['avg']:.3f}" if st['dev']['avg'] is not None else ""),
         f"  test  {_bar(st['test']['done'], st['test']['total'])}"
@@ -246,8 +240,8 @@ async function tick() {
   const s = await r.json();
   document.getElementById('meta').textContent =
     `刷新 ${s.updated_at} GMT+8 · ${s.window.eta || ''}`;
-  const order = ['step1','step2','step3','done'];
-  const labels = {step1:'增强≤12', step2:'GLM-5.2 dev', step3:'GLM-5.2 test', done:'完成'};
+  const order = ['step1','step2','done'];
+  const labels = {step1:'GLM-5.2 dev', step2:'GLM-5.2 test', done:'完成'};
   const idx = order.indexOf(s.phase);
   document.getElementById('phases').innerHTML = order.map((k,i) => {
     let cls = '';
@@ -264,7 +258,6 @@ async function tick() {
   const devExtra = s.dev.avg != null ? `avg=${s.dev.avg.toFixed(3)}` : '';
   const testExtra = s.test.avg != null ? `avg=${s.test.avg.toFixed(3)}` : '';
   document.getElementById('bars').innerHTML =
-    bar('增强', s.enhanced_done, s.enhanced_target) +
     bar('dev', s.dev.done, s.dev.total, devExtra) +
     bar('test', s.test.done, s.test.total, testExtra);
   document.getElementById('token').innerHTML =

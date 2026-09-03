@@ -21,10 +21,11 @@
 
 ## 固定因素
 
-- 模型：Night1=`GLM-5.2`；Night2=第二模型（`GLM-5.2[1M]` 或 `DeepSeek-V3.2`）
-- Split：消融用 **test**（9）；全量画像用 **dev**（27）
-- `RHB_FAST=0`（完整 harness）
-- `RHB_TOKEN_ENFORCE=1`；串行；`eval_lock`
+- **Anchor 模型**：`RHB_ANCHOR_MODEL` — dev 27 + test 9 + harness 消融
+- **横评模型**：`RHB_EVAL_MODELS` — 各 test 9（reference/structured）
+- Split：消融与横评用 **test**（9）；画像用 **dev**（27，仅 anchor）
+- `RHB_FAST=0`；`temperature=0.2`；`context_budget=8000`；`evidence_char_limit=12000`
+- 详见 [api_eval_protocol.md](api_eval_protocol.md)
 
 ## 分析
 
