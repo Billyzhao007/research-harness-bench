@@ -9,7 +9,7 @@ from pathlib import Path
 
 from rhb.graders.rule import grade_task, parse_artifact
 from rhb.tasks.loader import load_tasks
-from rhb.tasks.schema import HarnessConfig, TaskTrace, TraceStep
+from rhb.tasks.schema import HarnessConfig, TaskArtifact, TaskTrace, TraceStep
 
 
 def load_traces(path: Path) -> list[dict]:
@@ -20,6 +20,50 @@ def load_traces(path: Path) -> list[dict]:
     return rows
 
 
+def _trace_from_row(row: dict) -> TaskTrace:
+    t = row.get("trace", row)
+    cfg = HarnessConfig.model_validate(t.get("config") or {})
+    steps = [TraceStep.model_validate(s) for s in (t.get("steps") or [])]
+    art_raw = t.get("artifact") or {}
+    if isinstance(art_raw, dict) and art_raw.get("raw_response"):
+        artifact = (
+            TaskArtifact.model_validate(art_raw)
+            if "structured" in art_raw
+            else parse_artifact(art_raw["raw_response"])
+        )
+        if not isinstance(artifact, TaskArtifact):
+            artifact = parse_artifact(str(art_raw.get("raw_response", "")))
+    else:
+        raw = ""
+        for s in reversed(steps):
+            if s.output:
+                raw = s.output
+                break
+        artifact = parse_artifact(raw)
+    return TaskTrace(
+        task_id=t["task_id"],
+        model=t.get("model", "unknown"),
+        harness=t.get("harness", "reference"),
+        config=cfg,
+        steps=steps,
+        artifact=artifact,
+        total_tokens=int(t.get("total_tokens") or 0),
+        total_steps=int(t.get("total_steps") or len(steps)),
+    )
+
+
+def _load_task_index(tasks_path: Path) -> dict:
+    if tasks_path.is_file():
+        return {t.task_id: t for t in load_tasks(tasks_path)}
+    idx = {}
+    for split in ("dev", "test"):
+        p = tasks_path / split / "tasks.jsonl"
+        if p.exists():
+            for t in load_tasks(p):
+                idx[t.task_id] = t
+    return idx
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--traces", required=True)
@@ -27,35 +71,18 @@ def main() -> None:
     parser.add_argument("--out", default="docs/analysis/failure_taxonomy.md")
     args = parser.parse_args()
 
-    tasks = {t.task_id: t for t in load_tasks(Path(args.tasks))}
+    tasks = _load_task_index(Path(args.tasks))
     traces = load_traces(Path(args.traces))
     buckets: Counter[str] = Counter()
     by_cap: dict[str, list[str]] = defaultdict(list)
 
     for row in traces:
-        tid = row.get("task_id", "")
-        task = tasks.get(tid)
+        trace = _trace_from_row(row)
+        task = tasks.get(trace.task_id)
         if not task:
             continue
-        artifact = parse_artifact(row.get("artifact", {}).get("raw_response", "") if isinstance(row.get("artifact"), dict) else "")
-        if isinstance(row.get("artifact"), dict):
-            # rebuild from dumped artifact if present
-            from rhb.tasks.schema import TaskArtifact
-
-            artifact = TaskArtifact.model_validate(row["artifact"])
-        steps = [TraceStep.model_validate(s) for s in row.get("steps", [])]
-        cfg = HarnessConfig.model_validate(row["config"]) if row.get("config") else HarnessConfig()
-        trace = TaskTrace(
-            task_id=tid,
-            model=row.get("model", ""),
-            harness=row.get("harness", ""),
-            config=cfg,
-            steps=steps,
-            artifact=artifact,
-            total_tokens=row.get("total_tokens", 0),
-            total_steps=row.get("total_steps", len(steps)),
-        )
         scores = grade_task(task, trace)
+        artifact = trace.artifact
         tags = []
         if scores.task_success < 0.5:
             tags.append("low_task_success")
@@ -71,7 +98,7 @@ def main() -> None:
             tags.append("pass_ok")
         for t in tags:
             buckets[t] += 1
-        by_cap[task.capability_tag.value].append(f"{tid}:{','.join(tags)} overall={scores.overall:.2f}")
+        by_cap[task.capability_tag.value].append(f"{trace.task_id}:{','.join(tags)} overall={scores.overall:.2f}")
 
     lines = ["# Failure Taxonomy", "", "## Counts", ""]
     for k, v in buckets.most_common():

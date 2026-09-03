@@ -1,10 +1,10 @@
 # ResearchHarness-Bench: Factorial Evaluation of Agent Harnesses on Scientific Reasoning Chains
 
-**Draft** — ICML-oriented working paper. Numbers marked `TODO` await Night1/2 reruns under the fixed grader.
+**Draft** — ICML-oriented working paper. Results §5.2–5.4 filled from 2026-09-03 eval matrix; human ρ still TODO.
 
 ## Abstract
 
-Existing agent benchmarks emphasize tool use, coding, or end-to-end scientific workflows, but provide limited attribution for how *orchestration harnesses* shape pre-experiment research cognition. We introduce **ResearchHarness-Bench (RHB)**, a factorial benchmark over three capabilities—**HypothesisFork**, **EvidenceMerge**, and **ContradictionFind**—and four harness axes (`context_budget`, `branch_policy`, `evidence_store`, `recovery`). We harden a rule-based grader against free-pass failures (e.g., timeout fallbacks scoring pass when oracle evidence requirements are absent) by **excluding inapplicable rubric dimensions and renormalizing weights**. We release tasks, protocols, a token ledger, and adversarial probes. **TODO:** insert Night1/2 model×harness results, human–grader Spearman ρ, and failure taxonomy counts after live API runs and annotation.
+Existing agent benchmarks emphasize tool use, coding, or end-to-end scientific workflows, but provide limited attribution for how *orchestration harnesses* shape pre-experiment research cognition. We introduce **ResearchHarness-Bench (RHB)**, a factorial benchmark over three capabilities—**HypothesisFork**, **EvidenceMerge**, and **ContradictionFind**—and four harness axes (`context_budget`, `branch_policy`, `evidence_store`, `recovery`). We harden a rule-based grader against free-pass failures (e.g., timeout fallbacks scoring pass when oracle evidence requirements are absent) by **excluding inapplicable rubric dimensions and renormalizing weights**. We release tasks, protocols, a token ledger, and adversarial probes. On test (n=9), gpt-5.5 with reference/structured harness scores overall **0.765**; minimal/inline ablation yields +0.065 (95% CI crosses zero). **TODO:** human–grader Spearman ρ after annotation.
 
 ## 1. Introduction
 
@@ -78,15 +78,33 @@ Adversarial probes (empty answer, timeout fallback, keyword dump, empty shell fi
 
 ### 5.2 Model × harness (Fig3 heatmap)
 
-**TODO:** fill after Night1/2 under the fixed grader. Do not cite pre-fix GLM overall numbers as final—historical `results/test/GLM-5.2` used the vulnerable rubric.
+Test split, reference harness, structured evidence store (`data/v2`, n=9):
+
+| Model | Overall | Task | Evidence | Branch |
+|---|---:|---:|---:|---:|
+| gpt-5.5 | 0.765 | 0.770 | 0.333 | 0.629 |
+| gpt-5.6-terra | 0.728 | 0.785 | 0.222 | 0.633 |
+| gpt-5.6-sol | 0.693 | 0.798 | 0.111 | 0.628 |
+
+Dev anchor run (gpt-5.5, reference/structured, n=41): overall **0.721**. Reproduce: `results/runs/gpt-5.5_test_ref_struct/` etc. Do not cite pre-fix GLM-5.2 numbers.
 
 ### 5.3 Ablation: minimal vs reference
 
-**TODO:** paired bootstrap CI from `scripts/run_factorial.py --analyze-only` after Night2.
+Paired test tasks (gpt-5.5): reference/structured (0.765) vs minimal/inline (0.700).
+
+- mean(reference − minimal): **+0.065**
+- bootstrap 95% CI: **[−0.023, 0.173]** (n=9, preliminary)
+
+Structured store vs inline (same model): reference/structured (0.765) vs reference/inline (0.660), Δ = +0.105. See `docs/factorial_results.md`.
 
 ### 5.4 Failure taxonomy (Fig4)
 
-**TODO:** mine traces with `scripts/analyze_failures.py` for timeout, empty citation, paraphrase branches, JSON recovery loops.
+From `docs/analysis/failure_taxonomy.md` (gpt-5.5 test, reference/structured):
+
+- **pass_ok**: 6/9 tasks
+- **weak_grounding**: 3/9 — all ContradictionFind (CF-E04, CF-M04, CF-H04); overall 0.51–0.57
+- EvidenceMerge and HypothesisFork tasks pass at overall ≥ 0.85
+- Primary failure mode: missing structured citations on contradiction tasks despite structured evidence store
 
 ## 6. Analysis and Discussion
 

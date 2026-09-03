@@ -31,17 +31,45 @@ def _bootstrap_ci(diffs: list[float], b: int = 1000, alpha: float = 0.05) -> tup
     return mean, lo, hi
 
 
-def analyze(results_root: Path, out: Path) -> None:
-    # Prefer Night2 naming conventions
-    candidates = list(results_root.rglob("results.json"))
+def _model_prefix(run_name: str) -> str:
+    for marker in ("_test_", "_dev_"):
+        if marker in run_name:
+            return run_name.split(marker)[0]
+    return run_name
+
+
+def _pick_pair(candidates: list[Path]) -> tuple[Path | None, Path | None]:
+    by_kind: dict[str, dict[str, Path]] = {}
+    for p in candidates:
+        name = p.parent.name
+        if name.startswith("smoke"):
+            continue
+        prefix = _model_prefix(name)
+        if name.endswith("_test_ref_struct") or "_test_ref_struct" in name:
+            by_kind.setdefault(prefix, {})["ref"] = p
+        elif name.endswith("_test_min_inline") or "_test_min_" in name:
+            by_kind.setdefault(prefix, {})["mini"] = p
+
+    # Prefer anchor model with both ref_struct + min_inline
+    for prefix in sorted(by_kind):
+        pair = by_kind[prefix]
+        if "ref" in pair and "mini" in pair:
+            return pair["ref"], pair["mini"]
+
     ref = None
     mini = None
     for p in candidates:
         s = str(p)
         if "__minimal" in s and "test" in s:
-            mini = p
-        elif "/test/" in s and "__minimal" not in s and ref is None:
-            ref = p
+            mini = mini or p
+        elif "/test/" in s and "__minimal" not in s:
+            ref = ref or p
+    return ref, mini
+
+
+def analyze(results_root: Path, out: Path) -> None:
+    candidates = list(results_root.rglob("results.json"))
+    ref, mini = _pick_pair(candidates)
     lines = ["# Factorial 分析结果", ""]
     if not ref or not mini:
         lines += [

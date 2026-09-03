@@ -18,7 +18,44 @@ METRICS = [
 ]
 
 
+def aggregate_runs(runs_dir: Path, split: str) -> list[dict]:
+    """Aggregate from results/runs/{run_id}/results.json (matrix layout)."""
+    if not runs_dir.exists():
+        return []
+    suffix = f"_{split}_ref_struct"
+    rows: list[dict] = []
+    for run_dir in sorted(runs_dir.iterdir()):
+        if not run_dir.is_dir() or run_dir.name.startswith("smoke"):
+            continue
+        if not run_dir.name.endswith(suffix):
+            continue
+        result_file = run_dir / "results.json"
+        if not result_file.exists():
+            continue
+        data = json.loads(result_file.read_text(encoding="utf-8"))
+        if not data:
+            continue
+        name = data[0].get("model", run_dir.name)
+        if name.startswith("mock") or "mock-" in name.lower():
+            continue
+        agg = {m: 0.0 for m in METRICS}
+        for item in data:
+            for m in METRICS:
+                agg[m] += item["scores"][m]
+        n = len(data)
+        row = {"model": name, "tasks": n}
+        for m in METRICS:
+            row[m] = round(agg[m] / n, 4)
+        rows.append(row)
+    rows.sort(key=lambda r: r["overall"], reverse=True)
+    return rows
+
+
 def aggregate(results_dir: Path, split: str) -> list[dict]:
+    runs_rows = aggregate_runs(results_dir / "runs", split)
+    if runs_rows:
+        return runs_rows
+
     summary_path = results_dir / f"baseline_{split}.json"
     split_dir = results_dir / split
     rows: list[dict] = []
