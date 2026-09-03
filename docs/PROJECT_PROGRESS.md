@@ -30,7 +30,7 @@
 | M1b | 双仓合并 → research-harness-bench | done |
 | M2 | 真实 eval dev+test（anchor gpt-5.5） | **done** |
 | M3 | harness 消融 + 跨模型横评 | **done** |
-| M4 | 人类 60 样本标注 | pending |
+| M4 | 人类 60 样本标注 | **ready**（template + sheet 已生成） |
 | M5 | arXiv v1 / ICML 2027 | outline + 初版数字 done |
 
 ## API 使用纪律

@@ -9,7 +9,7 @@
 | Grader 对抗探测 | `uv run python scripts/adversarial_grader_probe.py` | `results/claims/grader_adversarial.json`（free_passes=0） |
 | 全量 pytest | `uv run pytest` | 35 passed |
 | 一键门禁 | `bash scripts/dev_check.sh` | 零 API 全绿 |
-| Human pack 填输出 | `uv run python scripts/fill_human_eval_outputs.py` | `data/human_eval/pack_60_filled.jsonl`（60/60）；**labels 待人工** |
+| Human pack 填输出 | `python scripts/prepare_human_eval.py` | `labels_template.jsonl` + `annotation_sheet.md`（60/60 来自 matrix traces） |
 | Bootstrap 题目统计 | `uv run python scripts/bootstrap_item_stats.py` | `results/claims/item_difficulty_bootstrap.json` |
 
 ## 全量 API Eval Matrix（2026-09-03 完成）
@@ -71,7 +71,7 @@ results/token_ledger.json
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 人类 60 样本标注 | pending | `data/human_eval/pack_60_filled.jsonl` labels 待填 |
+| 人类 60 样本标注 | **ready** | 复制 `labels_template.jsonl` → `labels.jsonl` 并填写 |
 | Grader 校准 Spearman ρ | pending | 依赖人类标注 |
 | `paper/draft.md` 数字填入 | partial | §5.2–5.4 已可引用 matrix 数字；ρ 仍 TODO |
 | Git commit 文档/脚本修复 | optional | 不含 `.env`、`results/runs/` |

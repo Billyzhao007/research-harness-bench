@@ -47,8 +47,15 @@
 ```bash
 python scripts/calibrate_grader.py \
   --human data/human_eval/labels.jsonl \
-  --auto results/dev/*/results.json \
+  --results-root results/runs \
   --out docs/human_eval/calibration_report.md
+```
+
+标注准备（零 API）：
+
+```bash
+python scripts/prepare_human_eval.py
+# → labels_template.jsonl, annotation_sheet.md
 ```
 
 报告须含：各指标 Spearman ρ、散点摘要、系统性偏差（rule 偏高/偏低）、是否需调权。
@@ -57,5 +64,6 @@ python scripts/calibrate_grader.py \
 
 - [x] 协议文档
 - [x] 抽样脚本 + 60 样本包骨架
-- [ ] 人类标注完成（需人工，9/2 后）
+- [x] matrix traces 填充 model_output（`prepare_human_eval.py`）
+- [ ] 人类标注完成（复制 `labels_template.jsonl` → `labels.jsonl`）
 - [ ] 最终校准报告数字（依赖标注）

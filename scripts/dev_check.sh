@@ -35,6 +35,12 @@ assert not errs, errs[:3]
 print(f'validated {len(tasks)} tasks OK')
 "
 
+echo "== human eval prep (offline) =="
+python scripts/prepare_human_eval.py
+
+echo "== calibrate grader placeholder =="
+python scripts/calibrate_grader.py
+
 echo "== token ledger (should not grow during dev_check) =="
 python scripts/token_status.py
 
