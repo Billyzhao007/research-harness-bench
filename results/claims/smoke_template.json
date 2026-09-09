@@ -4,5 +4,5 @@
   "command": "uv run python scripts/smoke_repro.py",
   "result_path": "results/claims/smoke_template.json",
   "ok": true,
-  "generated_at": "2026-09-03T16:48:33.388769+00:00"
+  "generated_at": "2026-09-09T06:21:55.113302+00:00"
 }

@@ -40,6 +40,10 @@ def _hf_task():
     return next(t for t in generate_tasks() if t.capability_tag == CapabilityTag.HYPOTHESIS_FORK)
 
 
+def _cf_task():
+    return next(t for t in generate_tasks() if t.capability_tag == CapabilityTag.CONTRADICTION_FIND)
+
+
 def test_evidence_grounding_no_raw_leakage():
     """Oracle ids only in raw prose (not structured citations) must not score full grounding."""
     task = _em_task()
@@ -165,6 +169,9 @@ def test_empty_answer_low_overall():
     assert scores.overall < 0.5
     assert scores.overall < 0.6
     assert scores.task_success < 0.15
+    assert scores.branch_utility == 0.0
+    assert scores.step_efficiency <= 0.3
+    assert scores.trace_completeness <= 0.3
 
 
 def test_shell_fields_empty_content_penalized():
@@ -196,6 +203,66 @@ def test_keyword_stuffing_structured_not_enough_alone():
     )
     scores = grade_task(task, _trace_from_raw(task, raw))
     assert scores.branch_utility < 0.35
+
+
+def test_fake_evidence_ids_do_not_inflate_grounding():
+    task = _em_task()
+    raw = json.dumps(
+        {
+            "conclusion": task.oracle.expected_conclusion or "mixed",
+            "supporting_evidence": ["FAKE-99-A1", "NOT-IN-ORACLE-B2"],
+            "opposing_evidence": [],
+            "open_questions": ["q"],
+        }
+    )
+    scores = grade_task(task, _trace_from_raw(task, raw))
+    assert scores.evidence_grounding == 0.0
+
+
+def test_cf_keyword_dump_in_raw_does_not_score():
+    """Contradiction keywords only in raw prose must not inflate CF task_success."""
+    task = _cf_task()
+    kws = " ".join(task.oracle.contradiction_points)
+    raw = json.dumps({"contradictions": [], "reconciliation_experiments": []}) + "\n" + kws
+    scores = grade_task(task, _trace_from_raw(task, raw))
+    assert scores.task_success < 0.35
+    assert scores.overall < 0.6
+
+
+def test_cf_keyword_stuff_structured_still_below_pass():
+    """Structured keyword blob can inflate task_success but must not pass overall."""
+    task = _cf_task()
+    kws = task.oracle.contradiction_points
+    raw = json.dumps(
+        {
+            "contradictions": [" ".join(kws)],
+            "reconciliation_experiments": kws,
+        }
+    )
+    scores = grade_task(task, _trace_from_raw(task, raw))
+    assert scores.overall < 0.6
+
+
+def test_cf_empty_contradictions_penalized():
+    task = _cf_task()
+    raw = json.dumps(
+        {
+            "contradictions": [],
+            "reconciliation_experiments": task.oracle.validation_steps,
+        }
+    )
+    scores = grade_task(task, _trace_from_raw(task, raw))
+    assert scores.task_success < 0.45
+    assert scores.overall < 0.6
+
+
+def test_timeout_fallback_caps_efficiency():
+    task = _hf_task()
+    raw = json.dumps({"error": "Request timed out.", "fallback": True})
+    scores = grade_task(task, _trace_from_raw(task, raw, steps=3))
+    assert scores.step_efficiency <= 0.3
+    assert scores.trace_completeness <= 0.3
+    assert scores.overall < 0.6
 
 
 def test_em_with_oracle_ids_keeps_evidence_dimension():

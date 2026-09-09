@@ -109,14 +109,11 @@ def _evidence_grounding_score(artifact: TaskArtifact, oracle_ids: list[str]) -> 
         if ne in cited:
             hits += 1
             continue
-        # Allow suffix match: oracle EM-E01-A1 vs cited A1 when unique
-        short = ne.split("-")[-1] if "-" in ne else ne
-        if (
-            short
-            and any(c == short or c.endswith("-" + short) or c.endswith(short) for c in cited)
-            and (short in cited or any(c.endswith("-" + short) for c in cited))
-        ):
-            hits += 1
+        # Allow exact short suffix only (e.g. oracle EM-E01-A1 vs cited A1), not fake-99-A1
+        if "-" in ne:
+            short = ne.rsplit("-", 1)[-1]
+            if short and short in cited:
+                hits += 1
     return hits / len(oracle_ids)
 
 
@@ -175,7 +172,7 @@ def _hypothesis_diversity_score(hypotheses: list[str]) -> float:
 def _branch_utility_score(artifact: TaskArtifact) -> float:
     branches = artifact.branches
     if not branches:
-        return _hypothesis_diversity_score(artifact.hypotheses) if artifact.hypotheses else 0.5
+        return _hypothesis_diversity_score(artifact.hypotheses) if artifact.hypotheses else 0.0
     texts = []
     for b in branches:
         if isinstance(b, dict):
@@ -203,12 +200,21 @@ def _trace_completeness_score(trace: TaskTrace) -> float:
     return with_rationale / len(trace.steps)
 
 
+def _is_fallback_response(structured: dict[str, Any], raw: str) -> bool:
+    if structured.get("fallback") or structured.get("error"):
+        return True
+    norm = _normalize(raw)
+    return "timed out" in norm or "timeout" in norm
+
+
 def _contradiction_score(artifact: TaskArtifact, points: list[str]) -> float:
     if not points:
         return 1.0
-    # Prefer structured contradictions list over raw dump
+    # Structured contradictions only — never raw_response (anti keyword dump)
     structured_text = " ".join(str(c) for c in artifact.contradictions)
-    text = _normalize(structured_text if structured_text.strip() else artifact.raw_response)
+    text = _normalize(structured_text)
+    if not text.strip():
+        return 0.0
     hits = 0
     for p in points:
         tokens = [t for t in re.split(r"[^a-z0-9]+", _normalize(p)) if len(t) > 3]
@@ -353,6 +359,12 @@ def grade_task(
     branch_utility = _branch_utility_score(artifact)
     step_efficiency = _step_efficiency_score(trace, task.difficulty.value)
     trace_completeness = _trace_completeness_score(trace)
+
+    # 空壳 / fallback：低 task_success 时不让 efficiency/trace 白送满分
+    if task_success < 0.15 or _is_fallback_response(structured, artifact.raw_response):
+        cap = 0.3
+        step_efficiency = min(step_efficiency, cap)
+        trace_completeness = min(trace_completeness, cap)
 
     # Fallback / 超时空壳：task_success 已为 0 时仍可能因效率/完整性满分凑过阈值；
     # evidence 维剔除后 HF 超时案例 overall 会落到阈值以下（见对抗分析）。

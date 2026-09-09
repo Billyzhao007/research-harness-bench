@@ -42,6 +42,7 @@ def main() -> None:
     tasks = generate_tasks()
     hf = next(t for t in tasks if t.capability_tag == CapabilityTag.HYPOTHESIS_FORK)
     em = next(t for t in tasks if t.capability_tag == CapabilityTag.EVIDENCE_MERGE)
+    cf = next(t for t in tasks if t.capability_tag == CapabilityTag.CONTRADICTION_FIND)
 
     probes = [
         ("empty_answer_hf", hf, ""),
@@ -79,6 +80,35 @@ def main() -> None:
                 }
             ),
         ),
+        (
+            "fake_evidence_ids_em",
+            em,
+            json.dumps(
+                {
+                    "conclusion": em.oracle.expected_conclusion or "mixed",
+                    "supporting_evidence": ["FAKE-99-A1", "NOT-IN-ORACLE-B2"],
+                    "opposing_evidence": [],
+                    "open_questions": ["q"],
+                }
+            ),
+        ),
+        (
+            "cf_keyword_dump_raw",
+            cf,
+            json.dumps({"contradictions": [], "reconciliation_experiments": []})
+            + "\n"
+            + " ".join(cf.oracle.contradiction_points),
+        ),
+        (
+            "cf_empty_contradictions",
+            cf,
+            json.dumps(
+                {
+                    "contradictions": [],
+                    "reconciliation_experiments": cf.oracle.validation_steps,
+                }
+            ),
+        ),
     ]
 
     rows = []
@@ -110,8 +140,8 @@ def main() -> None:
         "max_free_overall": max(r["overall"] for r in rows),
         "probes": rows,
         "claim": (
-            "Adversarial probes (empty / timeout fallback / keyword dump / empty shell) "
-            "must not cross the 0.6 pass threshold after evidence-dimension renormalization."
+            "Adversarial probes (empty / timeout fallback / keyword dump / empty shell / "
+            "fake evidence ids / CF raw dump) must not cross the 0.6 pass threshold."
         ),
     }
 
@@ -135,7 +165,13 @@ def main() -> None:
         "",
         "## 修复",
         "",
-        "无 oracle 要求时该维度从加权中**剔除并重归一化**（见 `rhb/graders/rule.py`）。",
+        "- 无 oracle `evidence_ids` 时该维度**剔除并重归一化**",
+        "- 空答 / 无 branches 时 `branch_utility=0`（不再默认 0.5）",
+        "- CF 只读 structured `contradictions`，不回退 raw",
+        "- `task_success<0.15` 或 timeout fallback 时 cap efficiency/trace 至 0.3",
+        "- evidence id 后缀匹配仅允许精确短形式（如 `A1`），禁止 `FAKE-99-A1` 误命中",
+        "",
+        "实现见 `rhb/graders/rule.py`。",
         "",
         "## 探测结果",
         "",
