@@ -41,7 +41,7 @@ The rule-based grader scores `task_success`, `evidence_grounding`, `branch_utili
 - **Failure analysis.** The main failure mode is missing structured citations on contradiction tasks, even when the evidence store is structured ([docs/experiments_status.md](docs/experiments_status.md)).
 - **Leaderboard** for the test split with the reference harness: [leaderboard.md](leaderboard.md).
 
-Splits: 27 dev and 9 test tasks (`data/dev`, `data/test`), plus a curated 50-task v2 set (`data/v2/gold_50.jsonl`).
+Reported runs use the curated v2 set: 41 dev and 9 test tasks (`data/v2/`, from `data/v2/gold_50.jsonl`). `data/dev` and `data/test` hold the original generated set (27 and 9 tasks).
 
 ## Quick start
 
