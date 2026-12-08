@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local dev gate — zero external API. Run after every Cursor change.
+# Local dev gate — zero external API. Run after every code change.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=.

@@ -4,9 +4,7 @@
 
 ## 唯一工作副本
 
-```
-/Users/yinqizhao/Documents/Code/LLM/research-harness-bench
-```
+`research-harness-bench/`
 
 旧目录 `ResearchHarness-Bench` 已归档，勿再修改。
 

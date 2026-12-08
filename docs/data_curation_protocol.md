@@ -6,7 +6,7 @@
 
 ## 原则
 
-1. **零 LLM API**（策展阶段）：arXiv Atom API（HTTP）或本地模板；Cursor 可完成全部扩展。
+1. **零 LLM API**（策展阶段）：arXiv Atom API（HTTP）或本地模板。
 2. **可追溯**：`metadata.source ∈ {template, arxiv, template_expand}`。
 3. **无 oracle 泄漏**：输入不含 oracle 字段；grader 只认 structured citation。
 4. **人工抽检**：variant=1 与 ARX 题优先进入人类评测池。
@@ -33,5 +33,5 @@ uv run python scripts/curate_arxiv.py --no-arxiv --output data/v2/gold_50.jsonl 
 
 ## 扩到 200
 
-- 继续 arXiv 查询 + 模板 variant（Cursor 离线）
+- 继续 arXiv 查询 + 模板 variant（离线）
 - hidden test 50：oracle 私有

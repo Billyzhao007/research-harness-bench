@@ -2,7 +2,7 @@
 
 ## Summary
 
-We propose adding a **research cognition task slice** (12 tasks) to PawBench, sourced from [ResearchHarness-Bench](https://github.com/your-org/ResearchHarness-Bench).
+We propose adding a **research cognition task slice** (12 tasks) to PawBench, sourced from [ResearchHarness-Bench](https://github.com/Billyzhao007/research-harness-bench).
 
 These tasks evaluate agent harness behavior on:
 
@@ -45,7 +45,7 @@ Reference implementation: `rhb/graders/rule.py` in ResearchHarness-Bench.
 ## Minimal Repro Command
 
 ```bash
-git clone https://github.com/your-org/ResearchHarness-Bench.git
+git clone https://github.com/Billyzhao007/research-harness-bench.git
 cd ResearchHarness-Bench
 pip install -r requirements.txt
 python scripts/generate_data.py

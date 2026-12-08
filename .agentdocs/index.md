@@ -10,7 +10,7 @@
 
 | 场景 | 命令 |
 |------|------|
-| Cursor 改代码后 | `bash scripts/dev_check.sh` |
+| 改代码后 | `bash scripts/dev_check.sh` |
 | 扩数据 | `scripts/curate_arxiv.py` |
 | 真实评测 | `run_eval.py` / `run_night*.sh`（本机 tmux） |
 
